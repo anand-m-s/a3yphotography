@@ -171,7 +171,7 @@ export default function HomePage({
           </Button>
           <br />
           <Button asChild size="lg">
-            <Link href="/contact"
+            <Link href="/services#booking"
               className="tracking-widest uppercase text-sm font-light mt-5"
             >Book now</Link>
           </Button>

@@ -3,52 +3,25 @@
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import DomeGallery from "@/components/DomeGallery";
-import { useEffect, useState } from "react";
-
-const packages = [
-    {
-        title: "Mini Session",
-        duration: "1 Hour",
-        price: "€120",
-        features: [
-            "1 Location",
-            "15 Edited Photos",
-            "Basic Color Grading",
-            "48hr Delivery",
-        ],
-    },
-    {
-        title: "Standard Session",
-        duration: "2 Hours",
-        price: "€200",
-        features: [
-            "2 Locations",
-            "30 Edited Photos",
-            "Advanced Editing",
-            "24hr Delivery",
-        ],
-        highlight: true,
-    },
-    {
-        title: "Premium Session",
-        duration: "4 Hours",
-        price: "€350",
-        features: [
-            "Multiple Locations",
-            "60+ Edited Photos",
-            "Premium Retouching",
-            "Priority Delivery",
-        ],
-    },
-];
-
-
+import { BookingForm } from "@/components/booking-form";
+import { packages } from "@/lib/packages";
+import { useEffect, useRef, useState } from "react";
 
 export default function ServicesPage({ images }: { images: { src: string; alt: string }[] }) {
 
     // the dome depends on the screen size, so it is added once that is known
     const [isMobile, setIsMobile] = useState<boolean | null>(null);
     useEffect(() => setIsMobile(window.innerWidth < 768), []);
+
+    const [selectedPackage, setSelectedPackage] = useState("");
+    const bookingRef = useRef<HTMLElement>(null);
+
+    const bookPackage = (title: string) => {
+        const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        setSelectedPackage(title);
+        bookingRef.current?.focus({ preventScroll: true });
+        bookingRef.current?.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+    };
 
 
     return (
@@ -141,16 +114,29 @@ export default function ServicesPage({ images }: { images: { src: string; alt: s
                                 </ul>
                             </div>
 
-                            <Link
-                                href="/contact"
-                                className="mt-8 text-center py-3 rounded-xl bg-black text-white dark:bg-white dark:text-black text-sm font-medium transition hover:opacity-90"
+                            <button
+                                type="button"
+                                onClick={() => bookPackage(pkg.title)}
+                                aria-label={`Book Now: ${pkg.title}`}
+                                className="cursor-pointer mt-8 text-center py-3 rounded-xl bg-black text-white dark:bg-white dark:text-black text-sm font-medium transition hover:opacity-90"
                             >
                                 Book Now
-                            </Link>
+                            </button>
                         </div>
                     ))}
 
                 </div>
+            </section>
+
+            {/* BOOKING FORM */}
+            <section
+                id="booking"
+                ref={bookingRef}
+                tabIndex={-1}
+                aria-label="Book a session"
+                className="px-6 pb-20 scroll-mt-24 focus:outline-none"
+            >
+                <BookingForm selectedPackage={selectedPackage} onSelectPackage={setSelectedPackage} />
             </section>
 
             {/* CTA */}

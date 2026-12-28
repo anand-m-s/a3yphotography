@@ -2,6 +2,7 @@
 
 import { Instagram, Mail } from "lucide-react"
 import Link from "next/link"
+import { WHATSAPP_NUMBER } from "@/lib/booking"
 
 export default function ContactPage() {
   return (
@@ -115,7 +116,7 @@ export default function ContactPage() {
               {/* WhatsApp Button */}
               <div className="flex justify-center">
                 <Link
-                  href="https://wa.me/+33759624141?text=Hi%20Abhishek,%20I%20visited%20your%20portfolio%20and%20would%20love%20to%20talk%20about%20a%20photoshoot!"
+                  href={`https://wa.me/${WHATSAPP_NUMBER}?text=Hi%20Abhishek,%20I%20visited%20your%20portfolio%20and%20would%20love%20to%20talk%20about%20a%20photoshoot!`}
                   target="_blank"
                   className=" 
               relative inline-flex items-center gap-3 px-7 py-3 rounded-full 
