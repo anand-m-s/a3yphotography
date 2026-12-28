@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { motion, stagger, useAnimate, useInView } from "motion/react";
 import { useEffect } from "react";
 
+/** Decoration only: screen readers would spell the letters, so give them the text separately. */
 export const TypewriterEffect = ({
   words,
   className,
@@ -46,6 +47,7 @@ export const TypewriterEffect = ({
 
   return (
     <div
+      aria-hidden="true"
       className={cn(
         "flex justify-center text-3xl md:text-5xl font-bold",
         className

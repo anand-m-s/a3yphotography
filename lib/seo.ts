@@ -6,7 +6,7 @@ import { packages } from "@/lib/packages";
 export const SITE_URL = "https://a3yphotography.com";
 const SITE_NAME = "A3Y Photography";
 
-const DEFAULT_IMAGE = { url: "/og.jpg", width: 1200, height: 630, alt: "Photo by Abhishek Das" };
+const DEFAULT_IMAGE = { url: "/icons/icon-512.png", width: 512, height: 512, alt: SITE_NAME };
 
 /** Title, description, canonical address and sharing preview of one page. */
 export function pageMetadata({

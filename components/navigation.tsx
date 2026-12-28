@@ -7,7 +7,8 @@ import { Home, Images, User, Mail, Menu, X, Sun, Moon, Briefcase, Package } from
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useEffect, useState } from "react";
+import { useModalFocus } from "@/components/use-modal-focus";
+import { useEffect, useRef, useState } from "react";
 
 const navItems = [
     { href: "/", label: "Home" },
@@ -23,6 +24,8 @@ export function Navigation() {
     const [open, setOpen] = useState(false);
     const [closing, setClosing] = useState(false);
     const [imgLoaded, setImgLoaded] = useState(false);
+    const menuRef = useRef<HTMLDivElement>(null);
+    useModalFocus(menuRef, open);
 
 
     const closeMenu = () => {
@@ -49,13 +52,24 @@ export function Navigation() {
         };
     }, [open]);
 
+    useEffect(() => {
+        if (!open) return;
+
+        const handleKey = (e: KeyboardEvent) => {
+            if (e.key === "Escape") closeMenu();
+        };
+
+        window.addEventListener("keydown", handleKey);
+        return () => window.removeEventListener("keydown", handleKey);
+    }, [open]);
+
 
 
 
     return (
         <>
             {/* NAVBAR */}
-            <nav className="fixed top-0 left-0 right-0 z-50 bg-background/10 dark:bg-background/60 backdrop-blur-md border-b">
+            <nav aria-label="Main" className="fixed top-0 left-0 right-0 z-50 bg-background/10 dark:bg-background/60 backdrop-blur-md border-b">
                 <div className="container mx-auto px-6  py-4 flex items-center justify-between">
 
                     <Link href="/" className="flex items-center gap-2 group hover:opacity-80 transition">
@@ -83,6 +97,7 @@ export function Navigation() {
                             <li key={item.href} className="group">
                                 <Link
                                     href={item.href}
+                                    aria-current={pathname === item.href ? "page" : undefined}
                                     className={cn(
                                         "relative inline-flex items-center px-4 py-2 rounded-full transition-all",
                                         pathname === item.href ? "font-bold text-foreground" : "text-black dark:text-neutral-300"
@@ -110,7 +125,7 @@ export function Navigation() {
                             size="icon"
                             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
                             className="h-9 w-9"
-
+                            aria-label="Switch between light and dark"
                         >
                             <Sun className="h-4 w-4 rotate-0 scale-100 dark:-rotate-90 dark:scale-0 transition-all" />
                             <Moon className="absolute h-4 w-4 rotate-90 scale-0 dark:rotate-0 dark:scale-100 transition-all" />
@@ -122,6 +137,9 @@ export function Navigation() {
                             size="icon"
                             onClick={() => setOpen(true)}
                             className="h-9 w-9 md:hidden"
+                            aria-label="Open menu"
+                            aria-haspopup="dialog"
+                            aria-expanded={open}
                         >
                             <Menu className="h-5 w-5" />
                         </Button>
@@ -151,9 +169,13 @@ export function Navigation() {
 
                     {/* SLIDING SIDEBAR PANEL */}
                     <div
-
+                        ref={menuRef}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Menu"
+                        tabIndex={-1}
                         className={cn(
-                            `relative h-full w-[85vw] max-w-[340px]
+                            `focus:outline-none relative h-full w-[85vw] max-w-[340px]
                                     bg-white/20 dark:bg-neutral-900/40
                                     backdrop-blur-xl border-r border-white/20 dark:border-white/10
                                     shadow-2xl p-6
@@ -176,8 +198,12 @@ export function Navigation() {
                             }
                         }}
                     >
-
-
+                        {/* only for screen readers and keyboards; others tap beside the menu or swipe */}
+                        <div className="absolute top-4 left-4 z-10">
+                            <button type="button" onClick={closeMenu} className="sr-only focus-visible:not-sr-only">
+                                Close menu
+                            </button>
+                        </div>
 
                         <div className="flex flex-col items-center gap-3 pb-6 border-b border-black/10 dark:border-white/10">
                             <div className="relative w-28 h-28 rounded-full overflow-hidden ring-2 ring-black/10 dark:ring-white/20">
@@ -213,7 +239,7 @@ export function Navigation() {
 
 
                         {/* NAV LINKS */}
-                        <nav className="flex flex-col gap-5 mt-12">
+                        <nav aria-label="Pages" className="flex flex-col gap-5 mt-12">
                             {[
                                 { href: "/", label: "Home", icon: <Home className="h-5 w-5" /> },
                                 { href: "/gallery", label: "Gallery", icon: <Images className="h-5 w-5" /> },
@@ -225,6 +251,7 @@ export function Navigation() {
                                     key={item.href}
                                     href={item.href}
                                     onClick={closeMenu}
+                                    aria-current={pathname === item.href ? "page" : undefined}
                                     className={cn(
                                         "flex items-center justify-center px-4 py-3 rounded-xl transition-all",
                                         pathname === item.href

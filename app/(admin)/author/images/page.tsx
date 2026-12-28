@@ -161,7 +161,7 @@ export default function ImagesPage() {
 
   return (
     <div className="space-y-8">
-      <h2 className="text-xl font-semibold tracking-tight">Upload Images</h2>
+      <h1 className="text-xl font-semibold tracking-tight">Upload Images</h1>
 
       {/* Upload Form */}
       <form
@@ -170,8 +170,9 @@ export default function ImagesPage() {
       >
         <div className="space-y-4 rounded-2xl border border-border bg-background/80 p-6 backdrop-blur-sm shadow-sm">
           <div className="space-y-2">
-            <label className="text-sm font-medium">Category</label>
+            <label htmlFor="image-category" className="text-sm font-medium">Category</label>
             <select
+              id="image-category"
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
               className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-accent"
@@ -185,7 +186,7 @@ export default function ImagesPage() {
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium">Images</label>
+            <p className="text-sm font-medium">Images</p>
             <FileUpload
               key={uploadResetKey}
               onChange={(newFiles) =>
@@ -204,9 +205,9 @@ export default function ImagesPage() {
 
         {/* Right side: preview of images for this category */}
         <div className="space-y-4">
-          <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+          <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-neutral-600 dark:text-muted-foreground">
             Existing Images
-          </h3>
+          </h2>
 
           {loadingImages ? (
             <p className="text-sm text-muted-foreground">Loading...</p>
@@ -216,14 +217,14 @@ export default function ImagesPage() {
             </p>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-              {images.map((img) => (
+              {images.map((img, i) => (
                 <div
                   key={img._id}
                   className="group relative aspect-[3/4] overflow-hidden rounded-md border border-border"
                 >
                   <Image
                     src={img.url}
-                    alt=""
+                    alt={`Image ${i + 1}`}
                     width={300}
                     height={400}
                     className="h-full w-full object-cover rounded-md"
@@ -233,11 +234,12 @@ export default function ImagesPage() {
                   <button
                     type="button"
                     onClick={() => handleDelete(img._id)}
+                    aria-label={`Delete image ${i + 1}`}
                     className="
                         absolute top-2 right-2
                         bg-red-600/80 hover:bg-red-700
                         text-white text-xs px-2 py-1
-                        rounded-md opacity-0 group-hover:opacity-100
+                        rounded-md opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100
                         transition cursor-pointer
                       "
                   >

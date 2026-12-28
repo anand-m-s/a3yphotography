@@ -137,9 +137,9 @@ export function TestimonialForm() {
       {/* header */}
       <div className="flex items-center justify-between gap-4 mb-6">
         <div>
-          <h3 className="text-2xl font-serif font-semibold leading-tight text-black dark:text-white">
+          <h2 className="text-2xl font-serif font-semibold leading-tight text-black dark:text-white">
             Leave a Review
-          </h3>
+          </h2>
           <p className="text-sm text-muted-foreground dark:text-neutral-300 mt-1">
             Loved your shoot? Leave a quick review, it means a lot
           </p>
@@ -158,8 +158,7 @@ export function TestimonialForm() {
             required
             minLength={2}
             maxLength={NAME_MAX}
-            className="mt-2 block w-full rounded-lg border border-input bg-white/0 dark:bg-transparent px-4 py-3 text-sm placeholder:text-neutral-400 dark:placeholder:text-neutral-500 text-black dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-indigo-300 transition"
-            aria-label="Name"
+            className="mt-2 block w-full rounded-lg border border-input bg-white/0 dark:bg-transparent px-4 py-3 text-sm placeholder:text-neutral-500 dark:placeholder:text-neutral-400 text-black dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-300 transition"
           />
         </label>
 
@@ -171,7 +170,7 @@ export function TestimonialForm() {
             {/* avatar preview */}
             <div className="w-16 h-16 rounded-full overflow-hidden bg-neutral-50 dark:bg-neutral-800 flex items-center justify-center border border-border">
               {form.src ? (
-                <img src={form.src} alt={form.name || "avatar"} className="w-full h-full object-cover" />
+                <img src={form.src} alt="The photo you chose" className="w-full h-full object-cover" />
               ) : (
                 <div className="text-sm text-neutral-500 dark:text-neutral-400">
                   {form.name ? form.name.charAt(0).toUpperCase() : "📷"}
@@ -180,7 +179,7 @@ export function TestimonialForm() {
             </div>
 
             {/* styled file input */}
-            <div className="flex-1">
+            <div className="flex-1 rounded-lg has-[:focus-visible]:ring-2 ring-indigo-500 dark:ring-indigo-300">
               <label
                 htmlFor="testimonial-photo"
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-input cursor-pointer text-sm hover:bg-neutral-50 hover:dark:bg-neutral-800 transition text-neutral-800 dark:text-neutral-100"
@@ -214,8 +213,7 @@ export function TestimonialForm() {
             required
             minLength={QUOTE_MIN}
             maxLength={QUOTE_MAX}
-            className="mt-2 block w-full min-h-[110px] rounded-lg border border-input bg-white/0 dark:bg-transparent px-4 py-3 text-sm placeholder:text-neutral-400 dark:placeholder:text-neutral-500 text-black dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-indigo-300 transition resize-none"
-            aria-label="Testimonial"
+            className="mt-2 block w-full min-h-[110px] rounded-lg border border-input bg-white/0 dark:bg-transparent px-4 py-3 text-sm placeholder:text-neutral-500 dark:placeholder:text-neutral-400 text-black dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-300 transition resize-none"
           />
         </label>
 

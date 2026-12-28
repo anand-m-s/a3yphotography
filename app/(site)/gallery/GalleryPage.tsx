@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { useModalFocus } from "@/components/use-modal-focus";
 
 
 
@@ -40,6 +41,9 @@ export default function GalleryPage({
   const activeThumbRef = useRef<HTMLButtonElement | null>(null);
   const activeMobileThumbRef = useRef<HTMLButtonElement | null>(null);
 
+  const lightboxRef = useRef<HTMLDivElement | null>(null);
+  useModalFocus(lightboxRef, lightboxOpen);
+
   const [isZooming, setIsZooming] = useState(false);
 
   const [isZoomed, setIsZoomed] = useState(false);
@@ -71,6 +75,9 @@ export default function GalleryPage({
     const category = categories.find((c) => c.id === photo.categoryId);
     return `${category ? `${category.name} ` : ""}photography by Abhishek Das`;
   };
+
+  const currentPhoto = currentIndex === null ? undefined : filteredPhotos[currentIndex];
+  const fullViewAlt = currentPhoto ? describePhoto(currentPhoto) : "";
 
   const goNext = () => {
     if (currentIndex === null) return;
@@ -142,10 +149,11 @@ export default function GalleryPage({
 
 
   useEffect(() => {
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     [activeThumbRef, activeMobileThumbRef].forEach(ref => {
       if (ref.current) {
         ref.current.scrollIntoView({
-          behavior: "smooth",
+          behavior: calm ? "auto" : "smooth",
           inline: "center",
           block: "nearest",
         });
@@ -170,7 +178,7 @@ export default function GalleryPage({
         </div>
 
         {/* Category Filter */}
-        <div className="flex flex-wrap justify-center gap-4 mb-16">
+        <nav aria-label="Photo categories" className="flex flex-wrap justify-center gap-4 mb-16">
           {filterOptions.map((category) => (
             <Link
               key={category.id}
@@ -186,7 +194,7 @@ export default function GalleryPage({
               {category.label}
             </Link>
           ))}
-        </div>
+        </nav>
 
         {/* Photo Grid */}
         <div
@@ -194,8 +202,10 @@ export default function GalleryPage({
           // className="columns-1 sm:columns-2 lg:columns-3 gap-4 space-y-4">
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 space-y-4">
           {filteredPhotos.map((photo, index) => (
-            <div
+            <button
+              type="button"
               key={photo.id}
+              aria-label={`Open photo ${index + 1} of ${filteredPhotos.length}: ${describePhoto(photo)}`}
               className="cursor-pointer relative w-full mb-4 overflow-hidden rounded-lg group"
               style={{ breakInside: "avoid" }}
               onClick={() => {
@@ -220,7 +230,7 @@ export default function GalleryPage({
               </div>
 
               <div className="absolute inset-0 bg-background/0 group-hover:bg-background/10 transition-colors duration-300" />
-            </div>
+            </button>
           ))}
 
           {!filteredPhotos.length && (
@@ -235,8 +245,13 @@ export default function GalleryPage({
 
       {lightboxOpen && selectedImage && (
         <div
+          ref={lightboxRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Photo viewer"
+          tabIndex={-1}
           className={cn(
-            "fixed inset-0 z-[9999] bg-black/95 backdrop-blur-xl",
+            "focus:outline-none fixed inset-0 z-[9999] bg-black/95 backdrop-blur-xl",
             "transition-all duration-300 ease-out",
             isVisible
               ? "opacity-100 scale-100"
@@ -245,7 +260,20 @@ export default function GalleryPage({
           onClick={() => closeLightbox()}
         >
 
+          <p className="sr-only" aria-live="polite">
+            Photo {(currentIndex ?? 0) + 1} of {filteredPhotos.length}
+          </p>
+
+          {/* phones: only for screen readers and keyboards; others tap the photo */}
+          <div className="md:hidden absolute top-4 left-4 z-[10000] text-white">
+            <button type="button" onClick={() => closeLightbox()} className="sr-only focus-visible:not-sr-only">
+              Close
+            </button>
+          </div>
+
           <button
+            type="button"
+            aria-label="Close"
             onClick={() => closeLightbox()}
             className="hidden md:block
                 cursor-pointer fixed top-6 right-6 z-[10000]
@@ -337,7 +365,7 @@ export default function GalleryPage({
             <div className="relative w-screen min-h-dvh max-w-screen max-h-screen overflow-hidden">
               <Image
                 src={selectedImage}
-                alt="Full view"
+                alt={fullViewAlt}
                 fill
                 className="object-contain"
                 // sizes="100vw"
@@ -367,7 +395,10 @@ export default function GalleryPage({
               >
                 {filteredPhotos.map((photo, index) => (
                   <button
+                    type="button"
                     key={photo.id}
+                    aria-label={`Photo ${index + 1}`}
+                    aria-current={index === currentIndex}
                     ref={index === currentIndex ? activeMobileThumbRef : null}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -406,6 +437,8 @@ export default function GalleryPage({
             <div className="relative w-full flex-grow flex items-center justify-center mb-28">
               {/* LEFT ARROW */}
               <button
+                type="button"
+                aria-label="Previous photo"
                 onClick={(e) => { e.stopPropagation(); goPrev(); }}
                 className="absolute cursor-pointer left-0 text-white/70 hover:text-white text-9xl z-[50] transition-colors"
               >
@@ -450,7 +483,7 @@ export default function GalleryPage({
 
                 <Image
                   src={selectedImage}
-                  alt="Full view"
+                  alt={fullViewAlt}
                   fill
                   draggable={false}
                   className={cn(
@@ -469,6 +502,8 @@ export default function GalleryPage({
 
               {/* RIGHT ARROW */}
               <button
+                type="button"
+                aria-label="Next photo"
                 onClick={(e) => { e.stopPropagation(); goNext(); }}
                 className="absolute cursor-pointer right-0 text-white/70 hover:text-white text-9xl z-[50] transition-colors"
               >
@@ -491,7 +526,10 @@ export default function GalleryPage({
               >
                 {filteredPhotos.map((photo, index) => (
                   <button
+                    type="button"
                     key={photo.id}
+                    aria-label={`Photo ${index + 1}`}
+                    aria-current={index === currentIndex}
                     ref={index === currentIndex ? activeThumbRef : null}
                     onClick={() => {
                       setCurrentIndex(index);

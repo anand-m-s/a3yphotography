@@ -728,6 +728,8 @@ export default function DomeGallery({
   }, []);
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
     let raf: number;
 
     const autoRotate = () => {
@@ -745,8 +747,10 @@ export default function DomeGallery({
   }, []);
 
   return (
+    // a moving background: the same photos are in the gallery, where keyboards and screen readers can use them
     <div
       ref={rootRef}
+      aria-hidden="true"
       className="sphere-root"
       style={
         {
@@ -759,7 +763,7 @@ export default function DomeGallery({
         } as React.CSSProperties
       }
     >
-      <main ref={mainRef} className="sphere-main">
+      <div ref={mainRef} className="sphere-main">
         <div className="stage">
           <div ref={sphereRef} className="sphere"
             style={{ touchAction: 'pan-y' }}
@@ -784,9 +788,6 @@ export default function DomeGallery({
               >
                 <div
                   className="item__image"
-                  role="button"
-                  tabIndex={0}
-                  aria-label={it.alt || 'Open image'}
                   onClick={onTileClick}
                   onPointerUp={onTilePointerUp}
                 >
@@ -814,7 +815,7 @@ export default function DomeGallery({
           <div ref={scrimRef} className="scrim" />
           <div ref={frameRef} className="frame" />
         </div>
-      </main>
+      </div>
     </div>
   );
 }

@@ -162,15 +162,16 @@ export default function CategoriesPanel() {
 
   return (
     <div className="grid gap-10 md:grid-cols-[2fr,3fr] h-full">
+      <h1 className="sr-only">Categories</h1>
       {/* Left: form */}
       <form
         onSubmit={handleSubmit}
         className="rounded-2xl border border-border bg-background/80 backdrop-blur-sm p-6 space-y-5 shadow-sm"
       >
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-lg font-semibold tracking-tight">
+          <h2 className="text-lg font-semibold tracking-tight">
             {editingId ? "Edit Category" : "Add Category"}
-          </h3>
+          </h2>
           {editingId && (
             <button
               type="button"
@@ -183,8 +184,9 @@ export default function CategoriesPanel() {
         </div>
 
         <div className="space-y-2">
-          <label className="text-sm font-medium">Name</label>
+          <label htmlFor="category-name" className="text-sm font-medium">Name</label>
           <input
+            id="category-name"
             name="name"
             value={form.name}
             onChange={handleChange}
@@ -212,9 +214,9 @@ export default function CategoriesPanel() {
 
       {/* Right: list of categories */}
       <div className="space-y-4">
-        <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+        <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-neutral-600 dark:text-muted-foreground">
           Existing Categories
-        </h3>
+        </h2>
 
         {loading ? (
           <p className="text-sm text-muted-foreground">Loading...</p>
@@ -246,6 +248,7 @@ export default function CategoriesPanel() {
                       variant="outline"
                       size="sm"
                       onClick={() => handleEdit(cat)}
+                      aria-label={`Edit ${cat.name}`}
                     >
                       Edit
                     </Button>
@@ -254,6 +257,7 @@ export default function CategoriesPanel() {
                       variant="default"
                       size="sm"
                       onClick={() => handleDelete(cat._id)}
+                      aria-label={`Delete ${cat.name}`}
                     >
                       Delete
                     </Button>

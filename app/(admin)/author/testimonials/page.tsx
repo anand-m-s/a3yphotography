@@ -93,7 +93,7 @@ export default function TestimonialsAdminPage() {
 
     return (
         <div className="p-4">
-            <h2 className="text-xl font-semibold mb-4">Testimonials</h2>
+            <h1 className="text-xl font-semibold mb-4">Testimonials</h1>
             {waiting.length > 0 && (
                 <p className="mb-4 text-sm text-muted-foreground">
                     {waiting.length} waiting for your approval
@@ -151,11 +151,11 @@ export default function TestimonialsAdminPage() {
 
                             <div className="flex flex-col gap-2 items-end">
                                 {t.status === "pending" && (
-                                    <Button size="sm" onClick={() => handleApprove(t._id)}>
+                                    <Button size="sm" onClick={() => handleApprove(t._id)} aria-label={`Approve the review of ${t.name}`}>
                                         Approve
                                     </Button>
                                 )}
-                                <Button size="sm" variant="destructive" onClick={() => handleDelete(t._id)}>
+                                <Button size="sm" variant="destructive" onClick={() => handleDelete(t._id)} aria-label={`Delete the review of ${t.name}`}>
                                     Delete
                                 </Button>
                             </div>

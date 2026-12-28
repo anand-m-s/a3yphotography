@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 const emptyForm = { name: "", phone: "", date: "", location: "", details: "" };
 
 const fieldClass =
-  "mt-2 block w-full rounded-lg border border-input bg-white/0 dark:bg-transparent px-4 py-3 text-base md:text-sm placeholder:text-neutral-400 dark:placeholder:text-neutral-500 text-black dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-indigo-300 transition aria-[invalid=true]:border-red-500";
+  "mt-2 block w-full rounded-lg border border-input bg-white/0 dark:bg-transparent px-4 py-3 text-base md:text-sm placeholder:text-neutral-500 dark:placeholder:text-neutral-400 text-black dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-300 transition aria-[invalid=true]:border-red-500";
 
 function Field({
   id,

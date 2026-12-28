@@ -1,7 +1,7 @@
 "use client";
 
 import { IconArrowLeft, IconArrowRight } from "@tabler/icons-react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, MotionConfig } from "motion/react";
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 
@@ -59,6 +59,7 @@ export const AnimatedTestimonials = ({
   };
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="mx-auto max-w-sm px-4 py-20 font-sans antialiased md:max-w-4xl md:px-8 lg:px-12">
       <div className="relative grid grid-cols-1 gap-20 md:grid-cols-2">
         <div>
@@ -68,6 +69,7 @@ export const AnimatedTestimonials = ({
 
                 <motion.div
                   key={index}
+                  aria-hidden={!isActive(index)}
                   drag={isActive(index) ? "x" : false}   // 👈 only active card draggable
                   dragConstraints={{ left: 0, right: 0 }}
                   dragElastic={0.2}
@@ -103,7 +105,7 @@ export const AnimatedTestimonials = ({
 
                   <Image
                     src={testimonial.src}
-                    alt={testimonial.name}
+                    alt={`Photo shared by ${testimonial.name}`}
                     width={500}
                     height={500}
                     draggable={false}
@@ -116,6 +118,7 @@ export const AnimatedTestimonials = ({
         </div>
 
         <div className="flex flex-col justify-between py-2">
+          <div aria-live="polite">
           <motion.div
             key={active}
             initial={{
@@ -143,7 +146,8 @@ export const AnimatedTestimonials = ({
 
             {/* designation removed from UI */}
 
-            <motion.p className="mt-2 text-lg text-gray-500 dark:text-neutral-300">
+            <p className="sr-only">{testimonials[active].quote}</p>
+            <motion.p aria-hidden="true" className="mt-2 text-lg text-gray-500 dark:text-neutral-300">
               {testimonials[active].quote.split(" ").map((word, index) => (
                 <motion.span
                   key={index}
@@ -171,30 +175,35 @@ export const AnimatedTestimonials = ({
               ))}
             </motion.p>
           </motion.div>
+          </div>
 
 
-          <p className="mt-4 text-xs text-muted-foreground md:hidden">
-            Swipe left or right to see more
-          </p>
-
-
-
-          <div className="hidden md:flex gap-4 pt-12 ">
+          <div className="flex items-center justify-between mt-4 md:mt-0 md:pt-12">
+            <p className="text-xs text-muted-foreground md:hidden">
+              Swipe left or right to see more
+            </p>
+            <div className="flex gap-4">
             <button
+              type="button"
+              aria-label="Previous review"
               onClick={handlePrev}
               className="cursor-pointer group/button flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 dark:bg-neutral-800"
             >
               <IconArrowLeft className="h-5 w-5 text-black transition-transform duration-300 group-hover/button:rotate-12 dark:text-neutral-400" />
             </button>
             <button
+              type="button"
+              aria-label="Next review"
               onClick={handleNext}
               className="cursor-pointer group/button flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 dark:bg-neutral-800"
             >
               <IconArrowRight className="h-5 w-5 text-black transition-transform duration-300 group-hover/button:-rotate-12 dark:text-neutral-400" />
             </button>
+            </div>
           </div>
         </div>
       </div>
     </div>
+    </MotionConfig>
   );
 };

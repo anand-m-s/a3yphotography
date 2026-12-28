@@ -126,6 +126,27 @@
   }
 }
 
+/* keeps what you tab to or jump to clear of the fixed navigation bar */
+html {
+  scroll-padding-top: 5rem;
+}
+
+/* keyboard focus: two colours, so it shows on photos and in both themes */
+:is(a, button):focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--background);
+}
+
+/* for visitors who asked their device for less movement; the dome handles this itself */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.sphere-root *) {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;

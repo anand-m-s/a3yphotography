@@ -102,30 +102,32 @@ export default function AuthorLoginPage() {
         onSubmit={handleSubmit}
         className="w-full max-w-md p-6 rounded-md border border-border bg-white/60 dark:bg-neutral-900/70 backdrop-blur-sm transition-colors"
       >
-        <h2 className="text-xl font-semibold mb-4 text-black dark:text-white">Admin Login</h2>
+        <h1 className="text-xl font-semibold mb-4 text-black dark:text-white">Admin Login</h1>
 
-        {error && <p className="text-sm text-rose-600 mb-2">{error}</p>}
+        {error && <p role="alert" className="text-sm text-rose-600 mb-2">{error}</p>}
 
         <div className="mb-3">
-          <label className="block text-sm mb-1 text-neutral-700 dark:text-neutral-300">Username</label>
+          <label htmlFor="username" className="block text-sm mb-1 text-neutral-700 dark:text-neutral-300">Username</label>
           <input
+            id="username"
+            autoComplete="username"
             className="w-full rounded-md border border-input px-3 py-2 bg-white/0 dark:bg-transparent text-black dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-accent transition"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             placeholder="username"
-            aria-label="username"
           />
         </div>
 
         <div className="mb-4">
-          <label className="block text-sm mb-1 text-neutral-700 dark:text-neutral-300">Password</label>
+          <label htmlFor="password" className="block text-sm mb-1 text-neutral-700 dark:text-neutral-300">Password</label>
           <input
+            id="password"
+            autoComplete="current-password"
             type="password"
             className="w-full rounded-md border border-input px-3 py-2 bg-white/0 dark:bg-transparent text-black dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-accent transition"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="password"
-            aria-label="password"
           />
         </div>
 

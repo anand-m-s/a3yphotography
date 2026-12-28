@@ -95,9 +95,9 @@ export default function ServicesPage({ images }: { images: { src: string; alt: s
                             )}
                         >
                             <div>
-                                <h3 className="text-xl font-semibold mb-1">
+                                <h2 className="text-xl font-semibold mb-1">
                                     {pkg.title}
-                                </h3>
+                                </h2>
 
                                 <p className="text-sm text-muted-foreground mb-4">
                                     {pkg.duration}
@@ -134,13 +134,13 @@ export default function ServicesPage({ images }: { images: { src: string; alt: s
                 ref={bookingRef}
                 tabIndex={-1}
                 aria-label="Book a session"
-                className="px-6 pb-20 scroll-mt-24 focus:outline-none"
+                className="px-6 pb-20 scroll-mt-4 focus:outline-none"
             >
                 <BookingForm selectedPackage={selectedPackage} onSelectPackage={setSelectedPackage} />
             </section>
 
             {/* CTA */}
-            <section className="text-center pb-24 px-6">
+            {/* <section className="text-center pb-24 px-6">
                 <h2 className="text-3xl font-serif mb-4">
                     Let’s Capture Your Story
                 </h2>
@@ -155,7 +155,7 @@ export default function ServicesPage({ images }: { images: { src: string; alt: s
                 >
                     Contact Me
                 </Link>
-            </section>
+            </section> */}
         </div>
     );
 }

@@ -76,12 +76,12 @@ export default function ContactPage() {
               <h3 className="font-serif text-xl mb-4">Follow My Work</h3>
               <div className="flex gap-4">
                 {/* Instagram */}
-                <SocialIcon href="https://www.instagram.com/aby7269/">
+                <SocialIcon href="https://www.instagram.com/aby7269/" label="Instagram">
                   <Instagram className="h-5 w-5" />
                 </SocialIcon>
 
                 {/* Facebook */}
-                <SocialIcon href="https://www.facebook.com/aby7269">
+                <SocialIcon href="https://www.facebook.com/aby7269" label="Facebook">
                   <svg
                     className="h-5 w-5"
                     fill="currentColor"
@@ -92,7 +92,7 @@ export default function ContactPage() {
                 </SocialIcon>
 
                 {/* Behance */}
-                <SocialIcon href="https://www.behance.net/aby7269">
+                <SocialIcon href="https://www.behance.net/aby7269" label="Behance">
                   <svg
                     className="h-5 w-5"
                     fill="currentColor"
@@ -122,7 +122,7 @@ export default function ContactPage() {
               relative inline-flex items-center gap-3 px-7 py-3 rounded-full 
               text-white font-medium shadow-md transition-all 
               hover:scale-105 active:scale-95
-              bg-gradient-to-r from-[#25D366] to-[#128C7E]"
+              bg-gradient-to-r from-[#0E7C6F] to-[#075E54]"
 
                 >
                   <svg
@@ -152,10 +152,11 @@ export default function ContactPage() {
 }
 
 /* Reusable Social Icon with floating animation */
-function SocialIcon({ href, children }: { href: string; children: React.ReactNode }) {
+function SocialIcon({ href, label, children }: { href: string; label: string; children: React.ReactNode }) {
   return (
     <Link
       href={href}
+      aria-label={label}
       target="_blank"
       rel="noopener noreferrer"
       className="

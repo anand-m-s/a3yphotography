@@ -13,13 +13,20 @@ const base = pageMetadata({
   path: "/",
 });
 
+// text of the link preview
+const previewText =
+  "Discover A3Y Photography by Paris photographer Abhishek Das, featuring portraits, street, landscape, and event photography.";
+
 export const metadata: Metadata = {
   ...base,
 
   openGraph: {
     ...base.openGraph,
     title: "A3Y Photography | Abhishek Das Paris Photographer",
+    description: previewText,
   },
+
+  twitter: { ...base.twitter, description: previewText },
 
   keywords: [
     "A3Y Photography",

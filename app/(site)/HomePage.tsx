@@ -177,11 +177,13 @@ export default function HomePage({
             >Book now</Link>
           </Button>
         </div>
-        <div
+        <button
+          type="button"
           onClick={() => {
+            const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
             window.scrollTo({
               top: window.innerHeight,
-              behavior: "smooth",
+              behavior: calm ? "auto" : "smooth",
             });
           }}
           className="cursor-pointer absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 animate-bounce"
@@ -202,7 +204,7 @@ export default function HomePage({
             <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
           </svg>
 
-        </div>
+        </button>
 
       </section>
 
@@ -221,7 +223,7 @@ export default function HomePage({
             <div
               className="mb-8"
             >
-
+              <h2 className="sr-only">Hello, I&apos;m Abhishek Das</h2>
               <TypewriterEffect
                 words={words}
                 onComplete={() => setShowIntro(true)}
@@ -282,7 +284,7 @@ export default function HomePage({
                 <div className="relative w-full" style={{ aspectRatio: "3 / 4" }}>
                   <Image
                     src={cat.imageUrl}
-                    alt={cat.name}
+                    alt={`${cat.name} photography by Abhishek Das`}
                     fill
                     sizes="(max-width: 768px) 100vw,
                    (max-width: 1024px) 50vw,
@@ -328,10 +330,10 @@ export default function HomePage({
 
       <section className="md:py-20">
         <div className="container mx-auto px-1">
-          <p className="text-center uppercase tracking-widest text-muted-foreground md:mt-0 mt-20">
+          <h2 className="text-center uppercase tracking-widest text-muted-foreground md:mt-0 mt-20">
             Testimonials
-          </p>
-          <div className="relative min-h-[872px] md:min-h-[550px] overflow-hidden">
+          </h2>
+          <div className="relative min-h-[896px] md:min-h-[550px] overflow-hidden">
             {testimonials.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 No testimonials yet. Add the first one on the right.

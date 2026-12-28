@@ -101,11 +101,11 @@ export function AdminShell({ children }: AdminShellProps) {
       </Sidebar>
 
       {/* Main admin content area */}
-      <div className="flex flex-1 overflow-y-auto">
+      <main className="flex flex-1 overflow-y-auto">
         <div className="flex h-full w-full flex-1 flex-col gap-4 rounded-tl-2xl  border-neutral-200  p-4 md:p-8 dark:border-neutral-700 dark:bg-neutral-900">
           {children}
         </div>
-      </div>
+      </main>
     </div>
   );
 }
@@ -132,6 +132,7 @@ const LogoIcon = () => {
   return (
     <Link
       href="/author"
+      aria-label="Admin Panel"
       className="relative z-20 flex items-center space-x-2 py-1 text-sm font-normal text-black"
     >
       <div className="h-5 w-6 shrink-0 rounded-tl-lg rounded-tr-sm rounded-br-lg rounded-bl-sm bg-black dark:bg-white" />

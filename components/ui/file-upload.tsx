@@ -56,15 +56,16 @@ export const FileUpload = ({
       <motion.div
         onClick={handleClick}
         whileHover="animate"
-        className="p-10 group/file block rounded-lg cursor-pointer w-full relative overflow-hidden"
+        className="has-[:focus-visible]:ring-2 ring-foreground p-10 group/file block rounded-lg cursor-pointer w-full relative overflow-hidden"
       >
         <input
           ref={fileInputRef}
           id="file-upload-handle"
           type="file"
+          aria-label="Upload files"
           multiple
           onChange={(e) => handleFileChange(Array.from(e.target.files || []))}
-          className="hidden"
+          className="sr-only"
         />
         <div className="absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,white,transparent)]">
           <GridPattern />

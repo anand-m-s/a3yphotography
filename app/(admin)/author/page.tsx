@@ -52,6 +52,7 @@ export default function AdminTabs() {
 
 
         <div>
+            <h1 className="sr-only">Dashboard</h1>
 
             <div className="h-[25rem] md:h-[40rem] [perspective:1000px] relative flex flex-col max-w-6xl mx-auto w-full items-start justify-start my-20">
                 <Tabs tabs={tabs} />
