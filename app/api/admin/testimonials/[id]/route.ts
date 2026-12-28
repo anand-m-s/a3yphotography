@@ -7,6 +7,49 @@ type RouteContext = {
   params: Promise<{ id: string }>;
 };
 
+/** Approves a review so that it appears on the website. */
+export async function PATCH(
+  req: NextRequest,
+  context: RouteContext
+) {
+  const denied = requireAdmin(req);
+  if (denied) return denied;
+
+  try {
+    const { id } = await context.params;
+    const body = await req.json().catch(() => null);
+
+    if (body?.status !== "approved") {
+      return NextResponse.json(
+        { success: false, message: "status must be approved" },
+        { status: 400 }
+      );
+    }
+
+    await connectDB();
+    const doc = await Testimonial.findByIdAndUpdate(
+      id,
+      { $set: { status: "approved" } },
+      { new: true }
+    );
+
+    if (!doc) {
+      return NextResponse.json(
+        { success: false, message: "Not found" },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({ success: true, data: doc });
+  } catch (err) {
+    console.error("Failed to approve testimonial:", err);
+    return NextResponse.json(
+      { success: false, message: "Server error" },
+      { status: 500 }
+    );
+  }
+}
+
 export async function DELETE(
   _req: NextRequest,
   context: RouteContext

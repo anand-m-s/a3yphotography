@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import Image from "next/image";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { adminFetch } from "@/lib/admin-fetch";
+import { uploadImage } from "@/lib/upload";
 
 
 type Category = {
@@ -90,32 +91,15 @@ export default function ImagesPage() {
 
     setSubmitting(true);
     try {
-      const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME!;
-      const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET!;
+      // 1️⃣ upload all files to Cloudinary, with permission signed by our server
+      const signRes = await adminFetch("/api/admin/upload-signature", { method: "POST" });
+      const signJson = await signRes.json();
+      if (!signRes.ok) throw new Error(signJson.message);
 
-      // 1️⃣ upload all files to Cloudinary
-      const uploadPromises = files.map(async (file) => {
-        const formData = new FormData();
-        formData.append("file", file);
-        formData.append("upload_preset", uploadPreset);
-
-        const res = await fetch(
-          `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
-          {
-            method: "POST",
-            body: formData,
-          }
-        );
-
-        if (!res.ok) {
-          throw new Error("Failed to upload to Cloudinary");
-        }
-
-        const json = await res.json();
-        return json.secure_url as string;
-      });
-
-      const urls = await Promise.all(uploadPromises);
+      const uploaded = await Promise.all(
+        files.map((file) => uploadImage(file, signJson.upload))
+      );
+      const urls = uploaded.map((image) => image.secure_url);
 
       // 2️⃣ save URLs in MongoDB
       const saveRes = await adminFetch("/api/admin/images", {

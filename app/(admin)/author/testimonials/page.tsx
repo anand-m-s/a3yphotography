@@ -13,6 +13,7 @@ type TestimonialDoc = {
     quote: string;
     src?: string | null;
     createdAt?: string | null;
+    status?: "pending" | "approved"; // missing on older reviews, which are visible
 };
 
 export default function TestimonialsAdminPage() {
@@ -25,7 +26,7 @@ export default function TestimonialsAdminPage() {
         async function load() {
             setLoading(true);
             try {
-                const res = await fetch("/api/testimonials", { cache: "no-store" });
+                const res = await adminFetch("/api/admin/testimonials", { cache: "no-store" });
                 const json = await res.json();
                 if (json.success && mounted) setItems(json.data || []);
                 if (!json.success) toast.error("Failed to load testimonials");
@@ -41,6 +42,30 @@ export default function TestimonialsAdminPage() {
             mounted = false;
         };
     }, []);
+
+    const handleApprove = async (id: string) => {
+        try {
+            const res = await adminFetch(`/api/admin/testimonials/${id}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status: "approved" }),
+            });
+            const json = await res.json();
+            if (!res.ok || !json.success) {
+                toast.error(json?.message || "Approval failed");
+                return;
+            }
+            setItems((prev) => prev.map((t) => (t._id === id ? { ...t, status: "approved" } : t)));
+            toast.success("Approved. It is now on the website.");
+        } catch (err) {
+            console.error(err);
+            toast.error("Approval failed");
+        }
+    };
+
+    // waiting reviews first, otherwise newest first as the API returns them
+    const waiting = items.filter((t) => t.status === "pending");
+    const sorted = [...waiting, ...items.filter((t) => t.status !== "pending")];
 
     const handleDelete = async (id: string) => {
         const ok = await confirm({
@@ -69,6 +94,11 @@ export default function TestimonialsAdminPage() {
     return (
         <div className="p-4">
             <h2 className="text-xl font-semibold mb-4">Testimonials</h2>
+            {waiting.length > 0 && (
+                <p className="mb-4 text-sm text-muted-foreground">
+                    {waiting.length} waiting for your approval
+                </p>
+            )}
 
             {loading ? (
                 <div className="space-y-3">
@@ -87,7 +117,7 @@ export default function TestimonialsAdminPage() {
                 <p className="text-muted-foreground">No testimonials yet.</p>
             ) : (
                 <div className="grid gap-3">
-                    {items.map((t) => (
+                    {sorted.map((t) => (
                         <div key={t._id} className="flex items-start gap-4 p-4 rounded-md border border-border bg-background">
                             <div className="w-14 h-14 rounded overflow-hidden bg-neutral-100 shrink-0">
                                 {t.src ? (
@@ -102,7 +132,14 @@ export default function TestimonialsAdminPage() {
                             <div className="flex-1">
                                 <div className="flex items-center justify-between gap-4">
                                     <div>
-                                        <p className="font-medium">{t.name}</p>
+                                        <p className="font-medium">
+                                            {t.name}
+                                            {t.status === "pending" && (
+                                                <span className="ml-2 rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-normal text-amber-700 dark:text-amber-300">
+                                                    Waiting for approval
+                                                </span>
+                                            )}
+                                        </p>
                                         <p className="text-xs text-muted-foreground">
                                             {t.createdAt ? new Date(t.createdAt).toLocaleString() : ""}
                                         </p>
@@ -113,6 +150,11 @@ export default function TestimonialsAdminPage() {
                             </div>
 
                             <div className="flex flex-col gap-2 items-end">
+                                {t.status === "pending" && (
+                                    <Button size="sm" onClick={() => handleApprove(t._id)}>
+                                        Approve
+                                    </Button>
+                                )}
                                 <Button size="sm" variant="destructive" onClick={() => handleDelete(t._id)}>
                                     Delete
                                 </Button>

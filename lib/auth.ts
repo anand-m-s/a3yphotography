@@ -28,6 +28,25 @@ export function verifyToken(token: string) {
   }
 }
 
+type TestimonialTicket = { id: string; name: string; quote: string };
+
+/** Short-lived proof that a visitor passed the spam check with this exact review. */
+export function signTestimonialTicket(review: TestimonialTicket) {
+  return jwt.sign(review, JWT_SECRET, { audience: "testimonial", expiresIn: "15m" });
+}
+
+export function verifyTestimonialTicket(ticket: unknown): TestimonialTicket | null {
+  if (typeof ticket !== "string") return null;
+  try {
+    return jwt.verify(ticket, JWT_SECRET, {
+      algorithms: ["HS256"],
+      audience: "testimonial",
+    }) as TestimonialTicket;
+  } catch {
+    return null;
+  }
+}
+
 /** True only for a valid, unexpired token that belongs to the configured admin. */
 export function isAdminToken(token: string | undefined) {
   if (!token || !process.env.ADMIN_USERNAME) return false;
