@@ -13,10 +13,20 @@
 
 import GalleryPage from "../GalleryPage";
 import { getGalleryData } from "@/lib/gallery";
+import { shuffle } from "@/lib/site-data";
 import { getCloudinaryOgImage } from "@/lib/utils/cloudinaryHelper";
 type Props = {
   params: Promise<{ slug: string }>;
 };
+
+// rebuilt (and shuffled) at most once an hour, and after changes in the dashboard
+export const revalidate = 3600;
+
+// build the page of every category in advance; new ones are built on their first visit
+export async function generateStaticParams() {
+  const { categories } = await getGalleryData();
+  return categories.filter((c) => c.slug).map((c) => ({ slug: c.slug }));
+}
 
 // Generate OG metadata dynamically per category slug
 export async function generateMetadata({ params }: Props) {
@@ -93,8 +103,15 @@ export async function generateMetadata({ params }: Props) {
   }
 }
 
-// Page component — just passes slug down to your existing GalleryPage
 export default async function CategoryGalleryPage({ params }: Props) {
   const { slug } = await params;
-  return <GalleryPage initialSlug={slug} />;
+  const { categories, images } = await getGalleryData();
+
+  // an unknown category shows the whole gallery
+  const active = categories.find((c) => c.slug.toLowerCase() === slug.toLowerCase());
+  const photos = active ? images.filter((img) => img.categoryId === active.id) : images;
+
+  return (
+    <GalleryPage categories={categories} photos={shuffle(photos)} activeCategory={active?.id} />
+  );
 }

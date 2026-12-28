@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import { requireAdmin } from "@/lib/auth";
+import { refreshSite } from "@/lib/site-data";
 import { Testimonial } from "@/lib/models/Testimonial";
 
 type RouteContext = {
@@ -40,6 +41,7 @@ export async function PATCH(
       );
     }
 
+    refreshSite();
     return NextResponse.json({ success: true, data: doc });
   } catch (err) {
     console.error("Failed to approve testimonial:", err);
@@ -71,6 +73,7 @@ export async function DELETE(
       );
     }
 
+    refreshSite();
     return NextResponse.json({ success: true });
   } catch (err: any) {
     console.error("Failed to delete testimonial:", err);

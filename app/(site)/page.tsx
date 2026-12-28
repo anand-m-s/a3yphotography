@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import HomePage from "./HomePage";
+import { getFeatured, getPublicTestimonials, shuffle } from "@/lib/site-data";
+
+// rebuilt at most once an hour, and after changes in the dashboard
+export const revalidate = 3600;
 
 const description =
   "Discover A3Y Photography by Paris photographer Abhishek Das, featuring portraits, street, landscape, and event photography.";
@@ -14,7 +18,7 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
-    title: "A3Y Photography | Abhishek Das – Paris Photographer",
+    title: "A3Y Photography | Abhishek Das Paris Photographer",
     description,
     url: "https://a3yphotography.com",
     siteName: "A3Y Photography",
@@ -50,6 +54,11 @@ export const metadata: Metadata = {
   ],
 };
 
-export default function Page() {
-  return <HomePage />;
+export default async function Page() {
+  const [featured, testimonials] = await Promise.all([
+    getFeatured(),
+    getPublicTestimonials(),
+  ]);
+
+  return <HomePage featured={featured} testimonials={shuffle(testimonials)} />;
 }

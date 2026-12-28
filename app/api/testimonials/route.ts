@@ -3,18 +3,13 @@ import { connectDB } from "@/lib/mongodb";
 import { Testimonial, isDuplicateQuote } from "@/lib/models/Testimonial";
 import { verifyTestimonialTicket } from "@/lib/auth";
 import { getUploadedTestimonialUrl } from "@/lib/cloudinary";
+import { getPublicTestimonials } from "@/lib/site-data";
 
 const fail = (status: number, message: string) =>
   NextResponse.json({ success: false, message }, { status });
 
 export async function GET() {
-  await connectDB();
-  // reviews from before approval existed have no status, and stay visible
-  const testimonials = await Testimonial.find({ status: { $ne: "pending" } })
-    .select("name quote src createdAt")
-    .sort({ createdAt: -1 })
-    .lean();
-  return NextResponse.json({ success: true, data: testimonials });
+  return NextResponse.json({ success: true, data: await getPublicTestimonials() });
 }
 
 /** Step 2 of a review, after the photo upload. Step 1 is /api/testimonials/start. */

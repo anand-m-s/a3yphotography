@@ -16,32 +16,20 @@ type CategoryDoc = {
 type GalleryImage = {
   id: string;
   url: string;
-  categoryId: string;
-  categorySlug?: string;
 };
 
-function shuffleArray<T>(array: T[]): T[] {
-  const shuffled = [...array];
-
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-
-  return shuffled;
-}
-
-
-export default function GalleryPage({ initialSlug }: { initialSlug?: string }) {
+export default function GalleryPage({
+  categories,
+  photos: filteredPhotos,
+  activeCategory = "all",
+}: {
+  categories: CategoryDoc[];
+  photos: GalleryImage[];
+  activeCategory?: string;
+}) {
 
 
   const router = useRouter()
-
-
-  const [categories, setCategories] = useState<CategoryDoc[]>([]);
-  const [images, setImages] = useState<GalleryImage[]>([]);
-  const [activeCategory, setActiveCategory] = useState<string>("all");
-  const [loading, setLoading] = useState(true);
 
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
@@ -63,34 +51,6 @@ export default function GalleryPage({ initialSlug }: { initialSlug?: string }) {
 
 
 
-  const widths = ["w-18", "w-25", "w-24", "w-25", "w-26", "w-52"];
-
-
-  // fetch categories + images from API
-  useEffect(() => {
-    const fetchGallery = async () => {
-      try {
-        const res = await fetch("/api/gallery");
-        const json = await res.json();
-
-        if (!json.success) {
-          console.error("Failed to load gallery");
-          return;
-        }
-
-        setCategories(json.data.categories || []);
-        // setImages(json.data.images || []);
-        setImages(shuffleArray(json.data.images || []));
-      } catch (err) {
-        console.error("Error fetching gallery:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchGallery();
-  }, []);
-
   // build filter buttons (All + dynamic categories)
   const filterOptions = useMemo(
     () => [
@@ -103,41 +63,7 @@ export default function GalleryPage({ initialSlug }: { initialSlug?: string }) {
     [categories]
   );
 
-  // useEffect(() => {
-  //   if (!categories.length) return;
 
-  //   const hash = window.location.hash.replace("#", "").toLowerCase();
-  //   if (!hash) return;
-
-  //   const match = categories.find(
-  //     (cat) => cat.slug.toLowerCase() === hash
-  //   );
-
-  //   if (match) {
-  //     setActiveCategory(match.id);
-  //   }
-  // }, [categories]);
-
-
-  useEffect(() => {
-    if (!categories.length) return;
-
-    if (!initialSlug) return;
-
-    const match = categories.find(
-      (cat) => cat.slug.toLowerCase() === initialSlug.toLowerCase()
-    );
-
-    if (match) {
-      setActiveCategory(match.id);
-    }
-  }, [categories, initialSlug]);
-
-  useEffect(() => {
-    if (activeCategory !== "all") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  }, [activeCategory]);
 
   const goNext = () => {
     if (currentIndex === null) return;
@@ -223,28 +149,6 @@ export default function GalleryPage({ initialSlug }: { initialSlug?: string }) {
 
 
 
-  // filter images based on active category
-
-  const filteredPhotos = useMemo(() => {
-    if (activeCategory === "all") return images;
-    return images.filter((img) => img.categoryId === activeCategory);
-  }, [images, activeCategory]);
-
-  // const filteredPhotos = useMemo(() => {
-  //   if (activeCategory === "all") {
-  //     const shuffled = [...images];
-
-  //     for (let i = shuffled.length - 1; i > 0; i--) {
-  //       const j = Math.floor(Math.random() * (i + 1));
-  //       [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  //     }
-
-  //     return shuffled;
-  //   }
-
-  //   return images.filter((img) => img.categoryId === activeCategory);
-  // }, [images, activeCategory]);
-
   return (
     <div className="min-h-dvh pt-24 pb-16">
       <div className="container mx-auto px-6">
@@ -254,101 +158,74 @@ export default function GalleryPage({ initialSlug }: { initialSlug?: string }) {
         </div>
 
         {/* Category Filter */}
-        {/* Category Filter Skeleton */}
-        {loading ?
-          <div className="flex flex-wrap justify-center gap-4 mb-16">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div
-                key={i}
-                className={`h-9 ${widths[i % widths.length]} rounded-full skeleton-shimmer`}
-
-              >
-              </div>
-            ))}
-          </div>
-          :
-          <div className="flex flex-wrap justify-center gap-4 mb-16">
-            {filterOptions.map((category) => (
-              <button
-                key={category.id}
-                // onClick={() => setActiveCategory(category.id)}
-                onClick={() => {
-                  if (category.id === "all") {
-                    router.push("/gallery");
-                  } else {
-                    const selected = categories.find(c => c.id === category.id);
-                    if (selected) {
-                      router.push(`/gallery/${selected.slug}`);
-                    }
+        <div className="flex flex-wrap justify-center gap-4 mb-16">
+          {filterOptions.map((category) => (
+            <button
+              key={category.id}
+              // onClick={() => setActiveCategory(category.id)}
+              onClick={() => {
+                if (category.id === "all") {
+                  router.push("/gallery");
+                } else {
+                  const selected = categories.find(c => c.id === category.id);
+                  if (selected) {
+                    router.push(`/gallery/${selected.slug}`);
                   }
-                }}
-                className={cn(
-                  "px-6 py-2 rounded-full text-sm tracking-wide transition-all cursor-pointer",
-                  activeCategory === category.id
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground"
-                )}
-              >
-                {category.label}
-              </button>
-            ))}
-          </div>
-        }
+                }
+              }}
+              className={cn(
+                "px-6 py-2 rounded-full text-sm tracking-wide transition-all cursor-pointer",
+                activeCategory === category.id
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground"
+              )}
+            >
+              {category.label}
+            </button>
+          ))}
+        </div>
 
         {/* Photo Grid */}
-        {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div
-                key={i}
-                className="aspect-[4/5] rounded-sm  skeleton-shimmer "
-              />
-            ))}
-          </div>
+        <div
+          data-cursor="gallery"
+          // className="columns-1 sm:columns-2 lg:columns-3 gap-4 space-y-4">
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 space-y-4">
+          {filteredPhotos.map((photo, index) => (
+            <div
+              key={photo.id}
+              className="cursor-pointer relative w-full mb-4 overflow-hidden rounded-lg group"
+              style={{ breakInside: "avoid" }}
+              onClick={() => {
 
-        ) : (
-          <div
-            data-cursor="gallery"
-            // className="columns-1 sm:columns-2 lg:columns-3 gap-4 space-y-4">
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 space-y-4">
-            {filteredPhotos.map((photo, index) => (
-              <div
-                key={photo.id}
-                className="cursor-pointer relative w-full mb-4 overflow-hidden rounded-lg group"
-                style={{ breakInside: "avoid" }}
-                onClick={() => {
+                setSelectedImage(photo.url);
+                setCurrentIndex(index);
+                setLightboxOpen(true);
+              }}
 
-                  setSelectedImage(photo.url);
-                  setCurrentIndex(index);
-                  setLightboxOpen(true);
-                }}
-
-              >
-                {/* <div className="relative aspect-[4/5]"> */}
-                <div className="relative w-full aspect-[4/5] overflow-hidden">
-                  <Image
-                    src={photo.url}
-                    alt="Photography"
-                    fill
-                    className=" object-cover transition-transform duration-500 group-hover:scale-105"
-                    priority={index === 0}
-                    loading={index === 0 ? "eager" : "lazy"}
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                  />
-                </div>
-
-                <div className="absolute inset-0 bg-background/0 group-hover:bg-background/10 transition-colors duration-300" />
+            >
+              {/* <div className="relative aspect-[4/5]"> */}
+              <div className="relative w-full aspect-[4/5] overflow-hidden">
+                <Image
+                  src={photo.url}
+                  alt="photography by Abhishek Das"
+                  fill
+                  className=" object-cover transition-transform duration-500 group-hover:scale-105"
+                  priority={index === 0}
+                  loading={index === 0 ? "eager" : "lazy"}
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                />
               </div>
-            ))}
 
-            {!filteredPhotos.length && (
-              <p className="col-span-full text-center text-muted-foreground">
-                No images in this category yet.
-              </p>
-            )}
-          </div>
+              <div className="absolute inset-0 bg-background/0 group-hover:bg-background/10 transition-colors duration-300" />
+            </div>
+          ))}
 
-        )}
+          {!filteredPhotos.length && (
+            <p className="col-span-full text-center text-muted-foreground">
+              No images in this category yet.
+            </p>
+          )}
+        </div>
       </div>
 
       {/* Fullscreen Lightbox */}

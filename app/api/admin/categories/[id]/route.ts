@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import { requireAdmin } from "@/lib/auth";
+import { refreshSite } from "@/lib/site-data";
 import { Category } from "@/lib/models/Category";
 
 type Params = { params: { id: string } };
@@ -52,6 +53,7 @@ export async function PATCH(
       );
     }
 
+    refreshSite();
     return NextResponse.json({ success: true, data: updated });
   } catch (error: any) {
     console.error("Update category error:", error);
@@ -90,6 +92,7 @@ export async function DELETE(
       );
     }
 
+    refreshSite();
     return NextResponse.json({ success: true });
   } catch (error: any) {
     console.error("Delete category error:", error);

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import { requireAdmin } from "@/lib/auth";
+import { refreshSite } from "@/lib/site-data";
 import { Category } from "@/lib/models/Category";
 
 // helper slugify (in case you want to control it here, instead of pre-save hook)
@@ -45,6 +46,7 @@ export async function POST(req: NextRequest) {
       slug,
     });
 
+    refreshSite();
     return NextResponse.json(
       { success: true, data: category },
       { status: 201 }

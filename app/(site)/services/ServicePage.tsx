@@ -44,25 +44,11 @@ const packages = [
 
 
 
-export default function ServicesPage() {
+export default function ServicesPage({ images }: { images: { src: string; alt: string }[] }) {
 
-    const [images, setImages] = useState([]);
-    const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
-
-    useEffect(() => {
-        fetch("/api/dome?limit=12")
-            .then(res => res.json())
-            .then(data => {
-                const formatted = (data.data || [])
-                    .map((item: any) => item.imageUrl)
-                    .filter((url: string) => url && url.trim() !== "")
-                    .map((url: string) => ({
-                        src: url,
-                        alt: "A3Y Photography"
-                    }));
-                setImages(formatted);
-            });
-    }, []);
+    // the dome depends on the screen size, so it is added once that is known
+    const [isMobile, setIsMobile] = useState<boolean | null>(null);
+    useEffect(() => setIsMobile(window.innerWidth < 768), []);
 
 
     return (
@@ -72,7 +58,7 @@ export default function ServicesPage() {
 
                 {/* Dome background */}
                 <div className="absolute inset-0 ">
-                    {images.length > 0 && (
+                    {isMobile !== null && images.length > 0 && (
 
 
 

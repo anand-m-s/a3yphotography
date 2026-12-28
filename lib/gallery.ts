@@ -1,8 +1,10 @@
+import { cache } from "react";
 import { connectDB } from "@/lib/mongodb";
 import { Category } from "@/lib/models/Category";
 import { Image } from "@/lib/models/Images";
 
-export async function getGalleryData() {
+// cache(): a page and its metadata share one database read
+export const getGalleryData = cache(async () => {
   await connectDB();
 
   const categories = await Category.find().lean();
@@ -29,4 +31,4 @@ export async function getGalleryData() {
     categories: categoryPayload,
     images: imagePayload,
   };
-}
+});

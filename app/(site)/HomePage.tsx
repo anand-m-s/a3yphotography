@@ -3,49 +3,36 @@
 import Image from "next/image"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { useTheme } from "next-themes"
 import { AnimatedTestimonials } from "@/components/ui/animated-testimonials"
 import { TypewriterEffect } from "@/components/ui/typewriter-effect";
 import { TestimonialForm } from "@/components/testimonial-form"
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { cn } from "@/lib/utils";
 
 
 
-export default function HomePage() {
-  const { theme } = useTheme()
+type Testimonial = {
+  _id: string
+  name: string
+  quote: string
+  src: string
+}
 
-  type TestimonialDoc = {
-    _id: string
-    name: string
-    quote: string
-    src: string
-    createdAt?: string
-  }
+type FeaturedCategory = {
+  _id: string
+  name: string
+  slug: string
+  imageUrl: string
+}
 
-  type FeaturedCategory = {
-    _id: string;
-    name: string;
-    slug: string;
-    imageUrl: string;
-  };
-
-  const [testimonialsData, setTestimonialsData] = useState<TestimonialDoc[]>([])
-  const [loadingTestimonials, setLoadingTestimonials] = useState(true)
-  const [featured, setFeatured] = useState<FeaturedCategory[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isDesktop, setIsDesktop] = useState(false);
+export default function HomePage({
+  featured,
+  testimonials,
+}: {
+  featured: FeaturedCategory[]
+  testimonials: Testimonial[]
+}) {
   const [showIntro, setShowIntro] = useState(false)
-
-
-  useEffect(() => {
-    const check = () => setIsDesktop(window.innerWidth >= 768);
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
-  }, []);
-
-  const previewCount = isDesktop ? 8 : 5;
 
   const words = [
     {
@@ -104,62 +91,6 @@ export default function HomePage() {
     { text: "and" },
     { text: "unforgettable.", className: "text-slate-700 dark:text-slate-300" },
   ];
-
-
-
-  useEffect(() => {
-    async function fetchFeatured() {
-      const res = await fetch("/api/featured");
-      const json = await res.json();
-
-      const data = json.data || [];
-
-
-      setFeatured(data);
-      setIsLoading(false);
-    }
-
-    fetchFeatured();
-  }, []);
-
-
-
-  // simple Fisher–Yates shuffle
-  function shuffleArray<T>(array: T[]): T[] {
-    const arr = [...array]
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1))
-        ;[arr[i], arr[j]] = [arr[j], arr[i]]
-    }
-    return arr
-  }
-
-  useEffect(() => {
-    const fetchTestimonials = async () => {
-      try {
-        const res = await fetch("/api/testimonials")
-        if (!res.ok) {
-          console.error("Failed to fetch testimonials")
-          return
-        }
-
-        const json = await res.json()
-        if (!json.success) {
-          console.error("API error:", json.message)
-          return
-        }
-
-        const shuffled = shuffleArray<TestimonialDoc>(json.data)
-        setTestimonialsData(shuffled)
-      } catch (err) {
-        console.error("Error loading testimonials:", err)
-      } finally {
-        setLoadingTestimonials(false)
-      }
-    }
-
-    fetchTestimonials()
-  }, [])
 
 
 
@@ -338,43 +269,37 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-            {isLoading
-              ? Array.from({ length: previewCount }).map((_, i) => (
-                <div key={i} className="relative overflow-hidden rounded-sm">
-                  <div className="skeleton-shimmer w-full" style={{ aspectRatio: "3 / 4" }} />
-                  <div className="p-2 flex justify-center">
-                    <div className="skeleton-shimmer h-4 w-2/3 rounded-full" />
-                  </div>
+            {featured.map((cat, i) => (
+              <Link
+                key={cat._id}
+                href={`/gallery/${cat.slug}`}
+                className={cn(
+                  "group relative overflow-hidden rounded-sm",
+                  i >= 5 && "hidden md:block" // phones show five
+                )}
+              >
+                <div className="relative w-full" style={{ aspectRatio: "3 / 4" }}>
+                  <Image
+                    src={cat.imageUrl}
+                    alt={cat.name}
+                    fill
+                    sizes="(max-width: 768px) 100vw,
+                   (max-width: 1024px) 50vw,
+                   25vw"
+                    className="object-cover"
+                  />
                 </div>
-              ))
-              : featured.slice(0, previewCount).map((cat) => (
-                <Link
-                  key={cat._id}
-                  href={`/gallery/${cat.slug}`}
-                  className="group relative overflow-hidden rounded-sm"
-                >
-                  <div className="relative w-full" style={{ aspectRatio: "3 / 4" }}>
-                    <Image
-                      src={cat.imageUrl}
-                      alt={cat.name}
-                      fill
-                      sizes="(max-width: 768px) 100vw,
-                     (max-width: 1024px) 50vw,
-                     25vw"
-                      className="object-cover"
-                    />
-                  </div>
 
-                  <div
-                    // className="absolute bottom-0 left-0 right-0 p-6"
-                    className="p-2 tracking-widest flex justify-center"
-                  >
-                    <h3 className="font-serif text-2xl text-foreground">
-                      {cat.name}
-                    </h3>
-                  </div>
-                </Link>
-              ))}
+                <div
+                  // className="absolute bottom-0 left-0 right-0 p-6"
+                  className="p-2 tracking-widest flex justify-center"
+                >
+                  <h3 className="font-serif text-2xl text-foreground">
+                    {cat.name}
+                  </h3>
+                </div>
+              </Link>
+            ))}
           </div>
 
 
@@ -406,36 +331,12 @@ export default function HomePage() {
             Testimonials
           </p>
           <div className="relative min-h-[872px] md:min-h-[550px] overflow-hidden">
-            {loadingTestimonials ? (
-              <div className="mx-auto max-w-sm px-4 py-20 md:max-w-4xl md:px-8 lg:px-12">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-20">
-
-                  {/* Image placeholder */}
-                  <div className="relative h-80 w-full rounded-3xl bg-muted/70 animate-pulse" />
-
-                  {/* Text placeholder */}
-                  <div className="flex flex-col justify-between py-2 space-y-4">
-                    <div className="h-6 w-1/3 rounded bg-muted animate-pulse" />
-                    <div className="space-y-3">
-                      <div className="h-4 w-full rounded bg-muted animate-pulse" />
-                      <div className="h-4 w-5/6 rounded bg-muted animate-pulse" />
-                      <div className="h-4 w-4/6 rounded bg-muted animate-pulse" />
-                    </div>
-
-                    {/* Buttons placeholder (desktop only) */}
-                    <div className="hidden md:flex gap-4 pt-12">
-                      <div className="h-10 w-10 rounded-full bg-muted animate-pulse" />
-                      <div className="h-10 w-10 rounded-full bg-muted animate-pulse" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ) : testimonialsData.length === 0 ? (
+            {testimonials.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 No testimonials yet. Add the first one on the right.
               </p>
             ) : (
-              <AnimatedTestimonials testimonials={testimonialsData} />
+              <AnimatedTestimonials testimonials={testimonials} />
 
             )}
           </div>

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import { requireAdmin } from "@/lib/auth";
+import { refreshSite } from "@/lib/site-data";
 import { Image } from "@/lib/models/Images";
 
 export async function GET(req: NextRequest) {
@@ -44,6 +45,7 @@ export async function POST(req: NextRequest) {
 
     const created = await Image.insertMany(docs);
 
+    refreshSite();
     return NextResponse.json(
       { success: true, data: created },
       { status: 201 }
