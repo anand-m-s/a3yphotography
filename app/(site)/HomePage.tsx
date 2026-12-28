@@ -110,7 +110,7 @@ export default function HomePage({
 
         <Image
           src="/gallery/Aby/_MG_8432.jpg"
-          alt="Paris photography by A3Y"
+          alt="White swan on dark blue water, photographed by Abhishek Das"
           fill
           priority
           // className="object-cover absolute inset-0 bg-center bg-cover bg-black animate-heroImage"

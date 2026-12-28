@@ -1,44 +1,24 @@
 import type { Metadata } from "next";
 import HomePage from "./HomePage";
+import { businessJsonLd, pageMetadata } from "@/lib/seo";
 import { getFeatured, getPublicTestimonials, shuffle } from "@/lib/site-data";
 
 // rebuilt at most once an hour, and after changes in the dashboard
 export const revalidate = 3600;
 
-const description =
-  "Discover A3Y Photography by Paris photographer Abhishek Das, featuring portraits, street, landscape, and event photography.";
-
+const base = pageMetadata({
+  title: "A3Y Photography | Abhishek Das – Paris Photographer",
+  description:
+    "A3Y Photography by Abhishek Das, a Paris photographer for portraits, couples, weddings and events, in Paris and beyond. See the work and book a session.",
+  path: "/",
+});
 
 export const metadata: Metadata = {
-  title: "A3Y Photography | Abhishek Das – Paris Photographer",
-  description,
-
-  alternates: {
-    canonical: "https://a3yphotography.com",
-  },
+  ...base,
 
   openGraph: {
+    ...base.openGraph,
     title: "A3Y Photography | Abhishek Das Paris Photographer",
-    description,
-    url: "https://a3yphotography.com",
-    siteName: "A3Y Photography",
-    type: "website",
-    locale: "en_US",
-    images: [
-      {
-        url: "https://a3yphotography.com/icons/icon-512.png",
-        width: 512,
-        height: 512,
-        alt: "A3Y Photography",
-      },
-    ],
-  },
-
-  twitter: {
-    card: "summary_large_image",
-    title: "A3Y Photography | Abhishek Das – Paris Photographer",
-    description,
-    images: ["https://a3yphotography.com/icons/icon-512.png"],
   },
 
   keywords: [
@@ -60,5 +40,15 @@ export default async function Page() {
     getPublicTestimonials(),
   ]);
 
-  return <HomePage featured={featured} testimonials={shuffle(testimonials)} />;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(businessJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+      <HomePage featured={featured} testimonials={shuffle(testimonials)} />
+    </>
+  );
 }

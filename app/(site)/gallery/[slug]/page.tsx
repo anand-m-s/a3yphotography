@@ -11,8 +11,10 @@
 // }
 
 
+import type { Metadata } from "next";
 import GalleryPage from "../GalleryPage";
 import { getGalleryData } from "@/lib/gallery";
+import { pageMetadata } from "@/lib/seo";
 import { shuffle } from "@/lib/site-data";
 import { getCloudinaryOgImage } from "@/lib/utils/cloudinaryHelper";
 type Props = {
@@ -28,79 +30,37 @@ export async function generateStaticParams() {
   return categories.filter((c) => c.slug).map((c) => ({ slug: c.slug }));
 }
 
-// Generate OG metadata dynamically per category slug
-export async function generateMetadata({ params }: Props) {
+// Title, description and sharing preview of each category
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const baseUrl = process.env.NEXT_PUBLIC_URL ?? "http://localhost:3000";
+  const { categories, images } = await getGalleryData();
 
-  try {
-    const { categories, images } = await getGalleryData();
+  const category = categories.find((c) => c.slug.toLowerCase() === slug.toLowerCase());
 
-    const category = categories.find(
-      (c) => c.slug.toLowerCase() === slug.toLowerCase()
-    );
-
-    const categoryImages = images.filter(
-      (img) => img.categorySlug?.toLowerCase() === slug.toLowerCase()
-    );
-
-    // const previewImage =
-    //   categoryImages[0]?.url ?? `${baseUrl}/og-fallback.jpg`;
-
-
-    const previewImage = categoryImages[0]?.url
-      ? getCloudinaryOgImage(categoryImages[0].url)
-      : `${baseUrl}/og-fallback.jpg`;
-
-
-    const title = category
-      ? `${category.name} Photography | A3Y`
-      : "Gallery | A3Y Photography";
-
-    const description = category
-      ? `Browse ${category.name.toLowerCase()} photos by A3Y Photography.`
-      : "Explore our photography gallery.";
-
+  // unknown category: the page shows the whole gallery, so keep it out of search results
+  if (!category) {
     return {
-      title,
-      description,
-      openGraph: {
-        title,
-        description,
-        url: `${baseUrl}/gallery/${slug}`,
-        type: "website",
-        images: [
-          {
-            url: previewImage,
-            width: 1200,
-            height: 630,
-          },
-        ],
-      },
-      twitter: {
-        card: "summary_large_image",
-        title,
-        description,
-        images: [previewImage],
-      },
-    };
-  } catch (error) {
-    console.error("generateMetadata error:", error);
-
-    return {
-      title: "Gallery | A3Y Photography",
-      description: "Explore our photography gallery.",
-      openGraph: {
+      ...pageMetadata({
         title: "Gallery | A3Y Photography",
         description: "Explore our photography gallery.",
-        images: [`${baseUrl}/og-fallback.jpg`],
-      },
-      twitter: {
-        card: "summary_large_image",
-        images: [`${baseUrl}/og-fallback.jpg`],
-      },
+        path: "/gallery",
+      }),
+      alternates: undefined,
+      robots: { index: false },
     };
   }
+
+  const photos = images.filter((img) => img.categoryId === category.id);
+
+  return pageMetadata({
+    title: `${category.name} Photography | A3Y Photography`,
+    description: `${category.name}: ${photos.length} ${photos.length === 1 ? "photo" : "photos"} by Abhishek Das of A3Y Photography, a photographer based in Paris and available beyond.`,
+    path: `/gallery/${category.slug}`,
+    image: photos[0] && {
+      url: getCloudinaryOgImage(photos[0].url),
+      alt: `${category.name} photography by Abhishek Das`,
+    },
+  });
 }
 
 export default async function CategoryGalleryPage({ params }: Props) {

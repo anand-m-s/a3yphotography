@@ -6,6 +6,7 @@ import { Analytics } from "@vercel/analytics/next"
 import { ThemeProvider } from "@/components/theme-provider"
 import { SonnerProvider } from "@/components/sonner-provider"
 import { ConfirmProvider } from "@/components/ui/confirm-dialog";
+import { SITE_URL } from "@/lib/seo"
 import "./globals.css"
 
 
@@ -16,6 +17,7 @@ const playfair = Playfair_Display({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "A3Y Photography | Abhishek Das – Paris Photographer",
   description: "A3Y Photography (a3yphotography) by Abhishek Das. Paris-based photographer specializing in portraits, landscapes, street photography, and events.",
   manifest: "/manifest.json",

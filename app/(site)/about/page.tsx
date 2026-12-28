@@ -3,12 +3,14 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { ContainerScroll } from "@/components/ui/container-scroll-animation"
 import { Metadata } from "next"
+import { pageMetadata } from "@/lib/seo"
 
-export const metadata: Metadata = {
-  title: "About | A3Y Photography",
+export const metadata: Metadata = pageMetadata({
+  title: "About Abhishek Das, Paris Photographer | A3Y Photography",
   description:
-    "Learn about Abhishek Das, the photographer behind A3Y Photography in Paris.",
-};
+    "Meet Abhishek Das, the photographer behind A3Y Photography. Originally from Kerala, India, and now based in Paris, France.",
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (
@@ -31,7 +33,7 @@ export default function AboutPage() {
           >
             <Image
               src={"/gallery/Aby/_O1A2808bw.jpg"}
-              alt="hero"
+              alt="Abhishek Das, photographer in Paris"
               height={720}
               width={1400}
               className="mx-auto rounded-2xl object-cover h-full object-left-top"
@@ -43,7 +45,7 @@ export default function AboutPage() {
 
         {/* Header */}
         <div className="text-center mb-16 hidden md:block">
-          <h2 className="font-serif text-4xl md:text-6xl mb-6">About Me</h2>
+          <h1 className="font-serif text-4xl md:text-6xl mb-6">About Me</h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">The story behind the lens</p>
         </div>
 
@@ -52,7 +54,7 @@ export default function AboutPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 mb-24 max-w-6xl mx-auto">
           {/* Image */}
           <div className="relative aspect-[3/4] rounded-sm overflow-hidden hidden md:block">
-            <Image src="/gallery/Aby/_O1A2808bw.jpg" alt="Alexandre Dubois" fill className="object-cover" />
+            <Image src="/gallery/Aby/_O1A2808bw.jpg" alt="Abhishek Das, photographer in Paris" fill className="object-cover" />
           </div>
 
           {/* Bio */}

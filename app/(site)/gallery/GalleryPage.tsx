@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 
 
@@ -16,6 +16,7 @@ type CategoryDoc = {
 type GalleryImage = {
   id: string;
   url: string;
+  categoryId: string;
 };
 
 export default function GalleryPage({
@@ -28,8 +29,6 @@ export default function GalleryPage({
   activeCategory?: string;
 }) {
 
-
-  const router = useRouter()
 
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
@@ -54,16 +53,24 @@ export default function GalleryPage({
   // build filter buttons (All + dynamic categories)
   const filterOptions = useMemo(
     () => [
-      { id: "all", label: "All" },
+      { id: "all", label: "All", href: "/gallery" },
       ...categories.map((cat) => ({
         id: cat.id,
         label: cat.name,
+        href: `/gallery/${cat.slug}`,
       })),
     ],
     [categories]
   );
 
 
+
+  const activeName = categories.find((c) => c.id === activeCategory)?.name;
+
+  const describePhoto = (photo: GalleryImage) => {
+    const category = categories.find((c) => c.id === photo.categoryId);
+    return `${category ? `${category.name} ` : ""}photography by Abhishek Das`;
+  };
 
   const goNext = () => {
     if (currentIndex === null) return;
@@ -154,25 +161,21 @@ export default function GalleryPage({
       <div className="container mx-auto px-6">
         {/* Header */}
         <div className="text-center mb-10">
-          <h1 className="font-serif text-4xl md:text-6xl font-light uppercase mb-2">Captured</h1>
+          <h1 className="font-serif text-4xl md:text-6xl font-light uppercase mb-2">
+            Captured
+            <span className="sr-only">
+              : {activeName ? `${activeName} photography` : "photography"} by Abhishek Das
+            </span>
+          </h1>
         </div>
 
         {/* Category Filter */}
         <div className="flex flex-wrap justify-center gap-4 mb-16">
           {filterOptions.map((category) => (
-            <button
+            <Link
               key={category.id}
-              // onClick={() => setActiveCategory(category.id)}
-              onClick={() => {
-                if (category.id === "all") {
-                  router.push("/gallery");
-                } else {
-                  const selected = categories.find(c => c.id === category.id);
-                  if (selected) {
-                    router.push(`/gallery/${selected.slug}`);
-                  }
-                }
-              }}
+              href={category.href}
+              aria-current={activeCategory === category.id ? "page" : undefined}
               className={cn(
                 "px-6 py-2 rounded-full text-sm tracking-wide transition-all cursor-pointer",
                 activeCategory === category.id
@@ -181,7 +184,7 @@ export default function GalleryPage({
               )}
             >
               {category.label}
-            </button>
+            </Link>
           ))}
         </div>
 
@@ -207,7 +210,7 @@ export default function GalleryPage({
               <div className="relative w-full aspect-[4/5] overflow-hidden">
                 <Image
                   src={photo.url}
-                  alt="photography by Abhishek Das"
+                  alt={describePhoto(photo)}
                   fill
                   className=" object-cover transition-transform duration-500 group-hover:scale-105"
                   priority={index === 0}

@@ -1,26 +1,19 @@
 import type { MetadataRoute } from "next";
+import { getGalleryData } from "@/lib/gallery";
+import { SITE_URL } from "@/lib/seo";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    {
-      url: "https://a3yphotography.com",
-      lastModified: new Date(),
-    },
-    {
-      url: "https://a3yphotography.com/gallery",
-      lastModified: new Date(),
-    },
-    {
-      url: "https://a3yphotography.com/services",
-      lastModified: new Date(),
-    },
-    {
-      url: "https://a3yphotography.com/about",
-      lastModified: new Date(),
-    },
-    {
-      url: "https://a3yphotography.com/contact",
-      lastModified: new Date(),
-    },
-  ];
+// rebuilt at most once an hour, and after changes in the dashboard
+export const revalidate = 3600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { categories, images } = await getGalleryData();
+
+  // categories without photos have nothing to show yet
+  const categoryPages = categories
+    .filter((c) => c.slug && images.some((img) => img.categoryId === c.id))
+    .map((c) => `/gallery/${c.slug}`);
+
+  return ["", "/gallery", ...categoryPages, "/services", "/about", "/contact"].map((path) => ({
+    url: `${SITE_URL}${path}`,
+  }));
 }
