@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { WHATSAPP_NUMBER } from "@/lib/booking";
+import { GOOGLE_PROFILE_URL } from "@/lib/links";
 import { packages } from "@/lib/packages";
 
 export const SITE_URL = "https://a3yphotography.com";
@@ -61,7 +62,7 @@ export const businessJsonLd = {
       telephone: `+${WHATSAPP_NUMBER}`,
       email: "aby.7269@gmail.com",
       address: { "@type": "PostalAddress", addressLocality: "Paris", addressCountry: "FR" },
-      hasMap: "https://www.google.com/maps?cid=14884070734478195935", // Google Business Profile
+      hasMap: GOOGLE_PROFILE_URL,
       priceRange: `${packages[0].price} - ${packages[packages.length - 1].price}`,
       founder: { "@type": "Person", name: "Abhishek Das", jobTitle: "Photographer" },
       sameAs: [

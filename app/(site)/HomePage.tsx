@@ -8,6 +8,7 @@ import { TypewriterEffect } from "@/components/ui/typewriter-effect";
 import { TestimonialForm } from "@/components/testimonial-form"
 import { useState } from "react"
 import { cn } from "@/lib/utils";
+import { GOOGLE_PROFILE_URL } from "@/lib/links";
 
 
 
@@ -339,6 +340,16 @@ export default function HomePage({
               <AnimatedTestimonials testimonials={testimonials} />
 
             )}
+          </div>
+          <div className="text-center mb-20 md:mb-0">
+            <a
+              href={GOOGLE_PROFILE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm tracking-widest underline underline-offset-4 text-muted-foreground hover:text-foreground transition-colors"
+            >
+              See our reviews on Google
+            </a>
           </div>
         </div>
       </section>
