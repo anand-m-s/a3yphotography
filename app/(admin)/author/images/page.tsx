@@ -29,7 +29,6 @@ export default function ImagesPage() {
   const [submitting, setSubmitting] = useState(false);
   const [images, setImages] = useState<ImageDoc[]>([]);
   const [loadingImages, setLoadingImages] = useState(false);
-  const [uploadResetKey, setUploadResetKey] = useState(0);
 
   const confirm = useConfirm();
 
@@ -120,8 +119,7 @@ export default function ImagesPage() {
       const created: ImageDoc[] = saveJson.data;
 
       setImages((prev) => [...created, ...prev]);
-      setFiles([]); // reset selection
-      setUploadResetKey((k) => k + 1);  // 👈 reset FileUpload previews
+      setFiles([]); // reset selection and previews
       toast.success("images uploaded sucessfully :)")
     } catch (err) {
       console.error("Error uploading images:", err);
@@ -187,14 +185,11 @@ export default function ImagesPage() {
 
           <div className="space-y-2">
             <p className="text-sm font-medium">Images</p>
-            <FileUpload
-              key={uploadResetKey}
-              onChange={(newFiles) =>
-                setFiles((prev) => [...prev, ...newFiles])
-              }
-            />
-            <p className="text-[11px] text-muted-foreground">
-              You can select multiple images at once.
+            <FileUpload files={files} onChange={setFiles} disabled={submitting} />
+            <p role="status" className="text-[11px] text-muted-foreground">
+              {files.length === 0
+                ? "You can select multiple images at once."
+                : `${files.length} ${files.length === 1 ? "image" : "images"} ready to upload`}
             </p>
           </div>
 

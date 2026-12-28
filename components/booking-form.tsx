@@ -1,12 +1,17 @@
 "use client";
 
-import { useEffect, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import Link from "next/link";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { Field } from "@/components/ui/form-field";
+import { useTurnstile } from "@/components/use-turnstile";
 import { packages } from "@/lib/packages";
+import { postJson } from "@/lib/post-json";
 import {
   DETAILS_MAX,
   LOCATION_MAX,
   NAME_MAX,
   OTHER_PACKAGE,
+  PHONE_MAX,
   calendarDay,
   getWhatsAppUrl,
   validateBooking,
@@ -20,30 +25,10 @@ const emptyForm = { name: "", phone: "", date: "", location: "", details: "" };
 const fieldClass =
   "mt-2 block w-full rounded-lg border border-input bg-white/0 dark:bg-transparent px-4 py-3 text-base md:text-sm placeholder:text-neutral-500 dark:placeholder:text-neutral-400 text-black dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-300 transition aria-[invalid=true]:border-red-500";
 
-function Field({
-  id,
-  label,
-  error,
-  children,
-}: {
-  id: string;
-  label: string;
-  error?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="min-w-0">
-      <label htmlFor={id} className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
-        {label}
-      </label>
-      {children}
-      {error && (
-        <p id={`${id}-error`} className="mt-1 text-sm text-red-600 dark:text-red-400">
-          {error}
-        </p>
-      )}
-    </div>
-  );
+function openWhatsApp(url: string) {
+  const opened = window.open(url, "_blank");
+  if (opened) opened.opener = null;
+  else window.location.assign(url); // new tab blocked: continue in this one
 }
 
 export function BookingForm({
@@ -55,7 +40,14 @@ export function BookingForm({
 }) {
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState<BookingErrors>({});
-  const [whatsAppUrl, setWhatsAppUrl] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const [saved, setSaved] = useState({ key: "", url: "" }); // the last booking that was stored
+  const { containerRef, start, getToken, reset } = useTurnstile("booking");
+
+  const booking: Booking = { package: selectedPackage, ...form };
+  const key = JSON.stringify(booking);
+  const whatsAppUrl = saved.key === key ? saved.url : ""; // empty again after any change
 
   // set in the browser: the page itself is built in advance, on another day
   const [dates, setDates] = useState<{ min?: string; max?: string }>({});
@@ -64,7 +56,6 @@ export function BookingForm({
   // "Book Now" on a package card also fills in the first field
   useEffect(() => {
     setErrors((prev) => ({ ...prev, package: undefined }));
-    setWhatsAppUrl("");
   }, [selectedPackage]);
 
   const handleChange = (
@@ -73,29 +64,54 @@ export function BookingForm({
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
     setErrors((prev) => ({ ...prev, [name]: undefined }));
-    setWhatsAppUrl("");
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (saving) return;
 
-    const booking: Booking = { package: selectedPackage, ...form };
     const found = validateBooking(booking);
     setErrors(found);
 
-    const fields: (keyof Booking)[] = ["package", "name", "phone", "date", "location"];
+    const fields: (keyof Booking)[] = ["package", "name", "phone", "date", "location", "details"];
     const firstError = fields.find((field) => found[field]);
     if (firstError) {
       document.getElementById(`booking-${firstError}`)?.focus();
       return;
     }
 
-    const url = getWhatsAppUrl(booking);
-    setWhatsAppUrl(url);
+    if (whatsAppUrl) {
+      openWhatsApp(whatsAppUrl); // this booking is already stored
+      return;
+    }
 
-    const opened = window.open(url, "_blank");
-    if (opened) opened.opener = null;
-    else window.location.assign(url); // new tab blocked: continue in this one
+    setSaving(true);
+    setSaveError("");
+    const error = await save();
+    reset();
+    setSaving(false);
+    if (error) {
+      setSaveError(error);
+      return;
+    }
+
+    // only now, so every booking that reaches WhatsApp is also in the dashboard
+    const url = getWhatsAppUrl(booking);
+    setSaved({ key, url });
+    openWhatsApp(url);
+  };
+
+  /** Stores the booking. Returns a message when that did not work. */
+  const save = async () => {
+    const turnstileToken = await getToken();
+    if (!turnstileToken) return "The spam check could not finish. Please try again.";
+
+    try {
+      return (await postJson("/api/bookings", { ...booking, turnstileToken })).error;
+    } catch (err) {
+      console.error("Error saving booking:", err);
+      return "Your request could not be saved. Please check your connection and try again.";
+    }
   };
 
   /** What every field has in common. */
@@ -109,6 +125,7 @@ export function BookingForm({
   return (
     <form
       onSubmit={handleSubmit}
+      onFocusCapture={start}
       noValidate
       className="rounded-3xl border border-border bg-white/60 dark:bg-neutral-900/70 backdrop-blur-sm p-6 md:p-8 shadow-lg max-w-xl mx-auto transition-colors"
     >
@@ -163,7 +180,7 @@ export function BookingForm({
               placeholder="+33 6 12 34 56 78"
               autoComplete="tel"
               required
-              maxLength={25}
+              maxLength={PHONE_MAX}
               className={fieldClass}
             />
           </Field>
@@ -194,7 +211,7 @@ export function BookingForm({
           </Field>
         </div>
 
-        <Field id="booking-details" label="Details (optional)">
+        <Field id="booking-details" label="Details (optional)" error={errors.details}>
           <textarea
             {...props("details")}
             value={form.details}
@@ -205,25 +222,37 @@ export function BookingForm({
           />
         </Field>
 
+        {/* spam check, only visible when Cloudflare asks for a click */}
+        <div ref={containerRef} className="empty:hidden" />
+
         <button
           type="submit"
-          className="cursor-pointer w-full inline-flex items-center justify-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-shadow shadow-md
+          disabled={saving}
+          className="disabled:opacity-60 cursor-pointer w-full inline-flex items-center justify-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-shadow shadow-md
      bg-black text-white hover:bg-neutral-900
      dark:bg-white dark:text-black dark:hover:bg-neutral-200"
         >
-          Continue on WhatsApp
+          {saving ? "Saving your request..." : "Continue on WhatsApp"}
         </button>
 
         <p role="status" className="text-sm text-center text-muted-foreground">
-          {whatsAppUrl ? (
+          {saveError && !saving ? (
+            <span className="text-red-600 dark:text-red-400">
+              {saveError} You can also reach me from the{" "}
+              <Link href="/contact" className="underline">
+                contact page
+              </Link>
+              .
+            </span>
+          ) : whatsAppUrl ? (
             <>
-              Press send in WhatsApp to finish your request. Nothing opened?{" "}
+              Your request is saved. Press send in WhatsApp to finish. Nothing opened?{" "}
               <a href={whatsAppUrl} target="_blank" rel="noopener noreferrer" className="underline text-foreground">
                 Open WhatsApp
               </a>
             </>
           ) : (
-            "Your details go to WhatsApp and are not saved on this website."
+            "Your details are saved so I can answer your request, then WhatsApp opens."
           )}
         </p>
       </div>

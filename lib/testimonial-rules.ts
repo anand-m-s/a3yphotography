@@ -1,4 +1,6 @@
 // Shared by the form (limits) and the API (validation).
+import { cleanText } from "@/lib/clean-text";
+
 export const NAME_MAX = 60;
 export const QUOTE_MIN = 10;
 export const QUOTE_MAX = 500;
@@ -6,23 +8,13 @@ export const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
 
 const LINK = /https?:\/\/|www\.|<\s*a\b/i;
 
-// removes invisible control characters and tidies spacing
-const clean = (value: unknown) =>
-  typeof value === "string"
-    ? value
-        .normalize("NFC")
-        .replace(/[\p{Cc}\u200B\u202A-\u202E\u2066-\u2069\uFEFF]+/gu, " ")
-        .replace(/\s+/g, " ")
-        .trim()
-    : "";
-
 type Result =
   | { ok: true; name: string; quote: string }
   | { ok: false; message: string };
 
 export function validateTestimonial(input: any): Result {
-  const name = clean(input?.name);
-  const quote = clean(input?.quote);
+  const name = cleanText(input?.name);
+  const quote = cleanText(input?.quote);
 
   if (name.length < 2) return { ok: false, message: "Please enter your name." };
   if (name.length > NAME_MAX)

@@ -1,64 +1,80 @@
 "use client";
 
-import { Tabs } from "@/components/ui/tabs";
+import Link from "next/link";
+import { BookingCalendar } from "@/components/admin/booking-calendar";
+import { BookingList } from "@/components/admin/booking-list";
+import { BookingsPage } from "@/components/admin/bookings-page";
+import { calendarDay } from "@/lib/booking";
 
+const headingClass =
+  "mb-4 text-sm font-semibold uppercase tracking-[0.2em] text-neutral-600 dark:text-muted-foreground";
 
+export default function DashboardPage() {
+  return (
+    <BookingsPage title="Dashboard">
+      {(bookings, actions) => {
+        const byDate = [...bookings].sort((a, b) => a.date.localeCompare(b.date));
+        const enquiries = byDate.filter((b) => b.status === "pending");
+        const planned = byDate.filter((b) => b.status === "confirmed");
 
+        const month = calendarDay().slice(0, 7);
+        const thisMonth = bookings.filter(
+          (b) => b.date.startsWith(month) && (b.status === "confirmed" || b.status === "completed")
+        );
+        const completed = bookings.filter((b) => b.status === "completed");
 
-export default function AdminTabs() {
+        const stats = [
+          { label: "New enquiries", value: enquiries.length },
+          { label: "Planned shoots", value: planned.length },
+          { label: "Shoots this month", value: thisMonth.length },
+          { label: "Completed", value: completed.length },
+        ];
 
-    const tabs = [
-        {
-            title: "Calender",
-            value: "Calender",
-            content: (
-                <div className="w-full overflow-hidden relative h-full rounded-2xl p-10 text-xl md:text-4xl font-bold text-white 
-                bg-gradient-to-br from-purple-400 to-violet-700"
+        return (
+          <>
+            <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {stats.map(({ label, value }) => (
+                <div
+                  key={label}
+                  className="flex flex-col-reverse justify-end rounded-2xl border border-border bg-background/80 p-4 shadow-sm sm:p-6"
                 >
-                    <p>Calender</p>
-                    {/* 🔧 Add Category Form will go here */}
-
-
+                  <dt className="text-sm text-muted-foreground">{label}</dt>
+                  <dd className="font-serif text-3xl">{value}</dd>
                 </div>
-            ),
-        },
-        {
-            title: "Appointments",
-            value: "appointments",
-            content: (
-                <div className="w-full overflow-hidden relative h-full rounded-2xl p-10 text-xl md:text-4xl font-bold text-white bg-gradient-to-br from-indigo-500 to-blue-800">
-                    <p>appointments</p>
-                    {/* 📸 Upload Images Form will go here */}
+              ))}
+            </dl>
 
+            <div className="grid items-start gap-8 xl:grid-cols-[3fr_2fr]">
+              <div className="min-w-0 space-y-8">
+                <section>
+                  <h2 className={headingClass}>New enquiries</h2>
+                  <BookingList
+                    bookings={enquiries}
+                    actions={actions}
+                    empty="No enquiries are waiting for an answer."
+                  />
+                </section>
+                <section>
+                  <h2 className={headingClass}>Planned shoots</h2>
+                  <BookingList
+                    bookings={planned}
+                    actions={actions}
+                    empty="No confirmed shoots yet. Set an enquiry to Confirmed to plan it."
+                  />
+                </section>
+                <Link href="/author/bookings" className="inline-block text-sm underline underline-offset-2">
+                  See all bookings
+                </Link>
+              </div>
 
-
-                </div>
-            ),
-        },
-        {
-            title: "PlannedShoots",
-            value: "PlannedShoots",
-            content: (
-                <div className="w-full overflow-hidden relative h-full rounded-2xl p-10 text-xl md:text-4xl font-bold text-white bg-gradient-to-br from-cyan-400 to-blue-600">
-                    <p>PlannedShoots</p>
-                    {/* ⭐ Testimonials Form will go here */}
-                </div>
-            ),
-        },
-    ];
-
-    return (
-
-
-
-        <div>
-            <h1 className="sr-only">Dashboard</h1>
-
-            <div className="h-[25rem] md:h-[40rem] [perspective:1000px] relative flex flex-col max-w-6xl mx-auto w-full items-start justify-start my-20">
-                <Tabs tabs={tabs} />
+              <section className="min-w-0">
+                <h2 className={headingClass}>Appointments</h2>
+                <BookingCalendar bookings={bookings} />
+              </section>
             </div>
-
-        </div>
-
-    );
+          </>
+        );
+      }}
+    </BookingsPage>
+  );
 }

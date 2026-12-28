@@ -1,9 +1,11 @@
+import { cleanLines, cleanText } from "@/lib/clean-text";
 import { packages } from "@/lib/packages";
 
 export const WHATSAPP_NUMBER = "33759624141"; // international format, digits only
 
 export const OTHER_PACKAGE = "Something else";
 export const NAME_MAX = 60;
+export const PHONE_MAX = 25;
 export const LOCATION_MAX = 120;
 export const DETAILS_MAX = 500;
 
@@ -18,6 +20,17 @@ export type Booking = {
 
 export type BookingErrors = Partial<Record<keyof Booking, string>>;
 
+export const BOOKING_STATUSES = ["pending", "confirmed", "completed", "cancelled"] as const;
+export type BookingStatus = (typeof BOOKING_STATUSES)[number];
+
+/** A booking as the dashboard receives it. */
+export type SavedBooking = Booking & {
+  _id: string;
+  status: BookingStatus;
+  source: "website" | "manual";
+  createdAt: string;
+};
+
 const oneLine = (value: string) => value.replace(/\s+/g, " ").trim();
 
 /** Today, or a day some years ahead, on the visitor's calendar as YYYY-MM-DD. */
@@ -27,37 +40,82 @@ export function calendarDay(yearsAhead = 0) {
   return `${pad(now.getFullYear() + yearsAhead, 4)}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
-export function validateBooking(booking: Booking): BookingErrors {
-  const errors: BookingErrors = {};
-  const digits = booking.phone.replace(/\D/g, "").length;
+/** Reads a booking from anything a request may contain; the result still needs validation. */
+export const cleanBooking = (input: any): Booking => ({
+  package: cleanText(input?.package),
+  name: cleanText(input?.name),
+  phone: cleanText(input?.phone),
+  date: cleanText(input?.date),
+  location: cleanText(input?.location),
+  details: cleanLines(input?.details),
+});
 
-  if (!booking.package) errors.package = "Please choose a package.";
-  if (oneLine(booking.name).length < 2) errors.name = "Please enter your name.";
-  if (!/^[+\d\s().\-/]+$/.test(booking.phone.trim()) || digits < 8 || digits > 15) {
-    errors.phone = "Please enter a valid phone number.";
-  }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(booking.date)) {
+const isPackage = (title: string) =>
+  title === OTHER_PACKAGE || packages.some((pkg) => pkg.title === title);
+
+const isRealDay = (day: string) => {
+  const date = new Date(`${day}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(day);
+};
+
+/**
+ * Checks a booking, in the browser and again on the server. "manual" is for bookings the
+ * admin adds: those may be in the past and have no phone number.
+ */
+export function validateBooking(
+  booking: Booking,
+  {
+    manual = false,
+    minDate = calendarDay(),
+    maxDate = calendarDay(3),
+  }: { manual?: boolean; minDate?: string; maxDate?: string } = {}
+): BookingErrors {
+  const errors: BookingErrors = {};
+  const phone = booking.phone.trim();
+  const digits = phone.replace(/\D/g, "").length;
+  const name = oneLine(booking.name);
+  const location = oneLine(booking.location);
+
+  if (!isPackage(booking.package)) errors.package = "Please choose a package.";
+
+  if (name.length < 2) errors.name = manual ? "Please enter a name." : "Please enter your name.";
+  else if (name.length > NAME_MAX) errors.name = "This name is too long.";
+
+  const phoneOk =
+    /^[+\d\s().\-/]+$/.test(phone) && phone.length <= PHONE_MAX && digits >= 8 && digits <= 15;
+  if (!phoneOk && !(manual && !phone)) errors.phone = "Please enter a valid phone number.";
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(booking.date) || !isRealDay(booking.date)) {
     errors.date = "Please choose a date.";
-  } else if (booking.date < calendarDay()) {
+  } else if (!manual && booking.date < minDate) {
     errors.date = "Please choose a date that is not in the past.";
-  } else if (booking.date > calendarDay(3)) {
+  } else if (!manual && booking.date > maxDate) {
     errors.date = "Please choose a date within the next three years.";
   }
-  if (oneLine(booking.location).length < 2) errors.location = "Please enter a location.";
+
+  if (location.length < 2) errors.location = "Please enter a location.";
+  else if (location.length > LOCATION_MAX) errors.location = "This location is too long.";
+
+  if (booking.details.trim().length > DETAILS_MAX) {
+    errors.details = `Please keep this under ${DETAILS_MAX} characters.`;
+  }
 
   return errors;
 }
 
-/** WhatsApp link with the booking filled in. The visitor still presses send. */
-export function getWhatsAppUrl(booking: Booking) {
-  const chosen = packages.find((pkg) => pkg.title === booking.package);
-  const date = new Date(`${booking.date}T00:00:00Z`).toLocaleDateString("en-GB", {
+/** "Saturday, 19 June 2027" */
+export const formatDay = (day: string) =>
+  new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", {
     weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric",
     timeZone: "UTC",
   });
+
+/** WhatsApp link with the booking filled in. The visitor still presses send. */
+export function getWhatsAppUrl(booking: Booking) {
+  const chosen = packages.find((pkg) => pkg.title === booking.package);
   const details = booking.details.trim();
 
   const message = [
@@ -66,7 +124,7 @@ export function getWhatsAppUrl(booking: Booking) {
     `*Package:* ${chosen ? `${chosen.title} (${chosen.duration}, ${chosen.price})` : booking.package}`,
     `*Name:* ${oneLine(booking.name)}`,
     `*Phone:* ${oneLine(booking.phone)}`,
-    `*Date:* ${date}`,
+    `*Date:* ${formatDay(booking.date)}`,
     `*Location:* ${oneLine(booking.location)}`,
     ...(details ? ["", "*Details:*", details] : []),
   ].join("\n");

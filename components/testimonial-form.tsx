@@ -3,6 +3,7 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { toast } from "sonner";
 import { useTurnstile } from "@/components/use-turnstile";
+import { postJson } from "@/lib/post-json";
 import { uploadImage } from "@/lib/upload";
 import {
   NAME_MAX,
@@ -22,17 +23,6 @@ type FormState = {
 const emptyForm: FormState = { name: "", quote: "", file: null, src: "" };
 
 const GENERIC_ERROR = "Something went wrong. Please try again.";
-
-async function postJson(url: string, body: unknown) {
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  const json = await res.json().catch(() => null);
-  if (!res.ok || !json?.success) return { error: (json?.message as string) || GENERIC_ERROR };
-  return { data: json };
-}
 
 export function TestimonialForm() {
   const [form, setForm] = useState<FormState>(emptyForm);

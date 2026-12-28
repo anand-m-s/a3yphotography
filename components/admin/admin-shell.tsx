@@ -5,13 +5,14 @@ import { Sidebar, SidebarBody, SidebarLink } from "@/components/ui/sidebar";
 import {
   IconAdjustmentsHeart,
   IconArrowLeft,
-  IconBrandTabler,
+  IconCalendarEvent,
   IconCategory,
   IconFileImport,
-  IconMessage,
+  IconLayoutDashboard,
 } from "@tabler/icons-react";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { toast } from "sonner";
@@ -42,6 +43,20 @@ export function AdminShell({ children }: AdminShellProps) {
   };
 
   const links = [
+    {
+      label: "Dashboard",
+      href: "/author",
+      icon: (
+        <IconLayoutDashboard className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200" />
+      ),
+    },
+    {
+      label: "Bookings",
+      href: "/author/bookings",
+      icon: (
+        <IconCalendarEvent className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200" />
+      ),
+    },
     {
       label: "Categories",
       href: "/author/categories", // adjust to your route
@@ -79,14 +94,14 @@ export function AdminShell({ children }: AdminShellProps) {
             {open ? <Logo /> : <LogoIcon />}
             <div className="mt-8 flex flex-col gap-2">
               {links.map((link, idx) => (
-                <SidebarLink key={idx} link={link} />
+                <SidebarLink key={idx} link={link} className="px-1" />
               ))}
 
               {pathname !== "/author/login" && (
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="cursor-pointer flex items-center gap-2 px-3 py-2 rounded-md hover:bg-neutral-200 dark:hover:bg-neutral-700 text-left mt-4"
+                  className="cursor-pointer flex items-center gap-2 px-1 py-2 rounded-md hover:bg-neutral-200 dark:hover:bg-neutral-700 text-left mt-4"
                 >
                   <IconArrowLeft className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200" />
                   <span className="text-sm text-neutral-800 dark:text-neutral-100">
@@ -110,19 +125,33 @@ export function AdminShell({ children }: AdminShellProps) {
   );
 }
 
+const LogoImage = () => (
+  <Image
+    src="/icons/icon-192.png"
+    alt=""
+    width={28}
+    height={28}
+    loading="eager"
+    className="h-7 w-7 shrink-0 rounded-full object-cover"
+  />
+);
+
 const Logo = () => {
   return (
     <Link
       href="/author"
-      className="relative z-20 flex items-center space-x-2 py-1 text-sm font-normal text-black"
+      className="relative z-20 flex h-9 items-center gap-3 text-black dark:text-white"
     >
-      <div className="h-5 w-6 shrink-0 rounded-tl-lg rounded-tr-sm rounded-br-lg rounded-bl-sm bg-black dark:bg-white" />
+      <LogoImage />
       <motion.span
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        className="font-medium whitespace-pre text-black dark:text-white"
+        className="flex flex-col whitespace-pre leading-none"
       >
-        Admin Panel
+        <span className="font-serif text-lg leading-none tracking-[0.2em]">A3Y</span>
+        <span className="mt-0.5 text-[9px] tracking-[0.35em] text-neutral-600 dark:text-neutral-300">
+          PHOTOGRAPHY
+        </span>
       </motion.span>
     </Link>
   );
@@ -132,10 +161,10 @@ const LogoIcon = () => {
   return (
     <Link
       href="/author"
-      aria-label="Admin Panel"
-      className="relative z-20 flex items-center space-x-2 py-1 text-sm font-normal text-black"
+      aria-label="A3Y Photography dashboard"
+      className="relative z-20 flex h-9 items-center"
     >
-      <div className="h-5 w-6 shrink-0 rounded-tl-lg rounded-tr-sm rounded-br-lg rounded-bl-sm bg-black dark:bg-white" />
+      <LogoImage />
     </Link>
   );
 };
