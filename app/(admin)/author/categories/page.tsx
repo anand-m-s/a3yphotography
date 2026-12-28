@@ -4,6 +4,7 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { adminFetch } from "@/lib/admin-fetch";
 
 type Category = {
   _id: string;
@@ -43,7 +44,7 @@ export default function CategoriesPanel() {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const res = await fetch("/api/admin/categories");
+        const res = await adminFetch("/api/admin/categories");
         const json = await res.json();
         if (json.success) {
           setCategories(json.data);
@@ -87,7 +88,7 @@ export default function CategoriesPanel() {
     if (!ok) return;
 
     try {
-      const res = await fetch(`/api/admin/categories/${id}`, {
+      const res = await adminFetch(`/api/admin/categories/${id}`, {
         method: "DELETE",
       });
 
@@ -119,14 +120,14 @@ export default function CategoriesPanel() {
       let res: Response;
 
       if (editingId) {
-        res = await fetch(`/api/admin/categories/${editingId}`, {
+        res = await adminFetch(`/api/admin/categories/${editingId}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
       } else {
         // create new category
-        res = await fetch("/api/admin/categories", {
+        res = await adminFetch("/api/admin/categories", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),

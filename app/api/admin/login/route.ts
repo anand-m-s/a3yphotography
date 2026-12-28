@@ -1,14 +1,28 @@
 // app/api/admin/login/route.ts
+import { createHash, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { signToken } from "@/lib/auth";
+import { clearRateLimit, getClientIp, hitRateLimit } from "@/lib/rate-limit";
+
+const MAX_ATTEMPTS = 10;
+const WINDOW_MS = 15 * 60 * 1000;
+
+// compares in constant time; hashing first makes both sides the same length
+const safeEqual = (a: string, b: string) =>
+  timingSafeEqual(
+    createHash("sha256").update(a).digest(),
+    createHash("sha256").update(b).digest()
+  );
 
 export async function POST(req: NextRequest) {
   try {
-    const { username, password } = await req.json();
+    const body = await req.json().catch(() => null);
+    const username = body?.username;
+    const password = body?.password;
 
-
-    console.log('inside login fun :: , '  )
-    console.log(username,password )
+    if (typeof username !== "string" || typeof password !== "string") {
+      return NextResponse.json({ success: false, message: "Invalid credentials" }, { status: 400 });
+    }
 
     // Simple credential check - for production use hashed DB users.
     const adminUser = process.env.ADMIN_USERNAME;
@@ -18,13 +32,31 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, message: "Server not configured" }, { status: 500 });
     }
 
-    if (username !== adminUser || password !== adminPass) {
+    const limit = {
+      action: "login",
+      client: getClientIp(req),
+      max: MAX_ATTEMPTS,
+      windowMs: WINDOW_MS,
+    };
+    const { allowed, retryAfterSeconds } = await hitRateLimit(limit);
+
+    if (!allowed) {
+      return NextResponse.json(
+        { success: false, message: "Too many login attempts. Please try again in a few minutes." },
+        { status: 429, headers: { "Retry-After": String(retryAfterSeconds) } }
+      );
+    }
+
+    const userOk = safeEqual(username, adminUser);
+    const passOk = safeEqual(password, adminPass);
+
+    if (!userOk || !passOk) {
       return NextResponse.json({ success: false, message: "Invalid credentials" }, { status: 401 });
     }
 
-    const token = signToken({ username });
+    await clearRateLimit(limit);
 
-    console.log(token)
+    const token = signToken({ username });
 
     const res = NextResponse.json({ success: true });
 

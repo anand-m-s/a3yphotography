@@ -6,6 +6,7 @@ import { FileUpload } from "@/components/ui/file-upload";
 import { toast } from "sonner";
 import Image from "next/image";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { adminFetch } from "@/lib/admin-fetch";
 
 
 type Category = {
@@ -35,7 +36,7 @@ export default function ImagesPage() {
   useEffect(() => {
     const loadCategories = async () => {
       try {
-        const res = await fetch("/api/admin/categories");
+        const res = await adminFetch("/api/admin/categories");
         const json = await res.json();
         if (json.success) {
           setCategories(json.data);
@@ -57,7 +58,7 @@ export default function ImagesPage() {
     const loadImages = async () => {
       setLoadingImages(true);
       try {
-        const res = await fetch(
+        const res = await adminFetch(
           `/api/admin/images?categoryId=${selectedCategory}`
         );
         const json = await res.json();
@@ -117,7 +118,7 @@ export default function ImagesPage() {
       const urls = await Promise.all(uploadPromises);
 
       // 2️⃣ save URLs in MongoDB
-      const saveRes = await fetch("/api/admin/images", {
+      const saveRes = await adminFetch("/api/admin/images", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -157,7 +158,7 @@ export default function ImagesPage() {
     if (!ok) return;
 
     try {
-      const res = await fetch(`/api/admin/images/${id}`, {
+      const res = await adminFetch(`/api/admin/images/${id}`, {
         method: "DELETE",
       });
 

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { connectDB } from "@/lib/mongodb";
+import { requireAdmin } from "@/lib/auth";
 import { Testimonial } from "@/lib/models/Testimonial";
 
 type RouteContext = {
@@ -10,6 +11,9 @@ export async function DELETE(
   _req: NextRequest,
   context: RouteContext
 ) {
+  const denied = requireAdmin(_req);
+  if (denied) return denied;
+
   await connectDB();
 
   const { id } = await context.params;

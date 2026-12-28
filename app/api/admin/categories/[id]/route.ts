@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
+import { requireAdmin } from "@/lib/auth";
 import { Category } from "@/lib/models/Category";
 
 type Params = { params: { id: string } };
@@ -16,6 +17,9 @@ const slugify = (value: string) =>
 export async function PATCH(
   _req: NextRequest,
   context: { params: Promise<{ id: string }> }) {
+  const denied = requireAdmin(_req);
+  if (denied) return denied;
+
   try {
     const { id } = await context.params;
     await connectDB();
@@ -70,6 +74,9 @@ export async function DELETE(
   _req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  const denied = requireAdmin(_req);
+  if (denied) return denied;
+
   try {
     const { id } = await context.params;
 

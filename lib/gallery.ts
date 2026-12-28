@@ -20,11 +20,9 @@ export async function getGalleryData() {
   const imagePayload = images.map((img: any) => ({
     id: String(img._id),
     url: img.url,
-    categoryId: String(
-      typeof img.category === "object" ? img.category._id : img.category
-    ),
-    categorySlug:
-      typeof img.category === "object" ? img.category.slug : undefined,
+    // category is null when it was deleted: the image then shows only under "All"
+    categoryId: img.category ? String(img.category._id) : "",
+    categorySlug: img.category?.slug as string | undefined,
   }));
 
   return {

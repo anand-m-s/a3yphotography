@@ -37,14 +37,15 @@
 
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { isAdminToken } from "@/lib/auth";
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  const isAdmin = isAdminToken(req.cookies.get("admin_token")?.value);
 
   // 1️⃣ LOGIN PAGE: redirect if already logged-in
   if (pathname === "/author/login") {
-    const token = req.cookies.get("admin_token")?.value;
-    if (token) {
+    if (isAdmin) {
       const url = req.nextUrl.clone();
       url.pathname = "/author";
       return NextResponse.redirect(url);
@@ -54,9 +55,7 @@ export function proxy(req: NextRequest) {
 
   // 2️⃣ PROTECTED ADMIN ROUTES
   if (pathname.startsWith("/author")) {
-    const token = req.cookies.get("admin_token")?.value;
-
-    if (!token) {
+    if (!isAdmin) {
       const url = req.nextUrl.clone();
       url.pathname = "/author/login";
       // url.search = `from=${encodeURIComponent(pathname)}`;

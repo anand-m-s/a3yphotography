@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { toast } from "sonner";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { adminFetch } from "@/lib/admin-fetch";
 
 type TestimonialDoc = {
     _id: string;
@@ -51,7 +52,7 @@ export default function TestimonialsAdminPage() {
         if (!ok) return;
 
         try {
-            const res = await fetch(`/api/admin/testimonials/${id}`, { method: "DELETE" });
+            const res = await adminFetch(`/api/admin/testimonials/${id}`, { method: "DELETE" });
             const json = await res.json();
             if (!res.ok || !json.success) {
                 toast.error(json?.message || "Delete failed");

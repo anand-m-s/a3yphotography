@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
+import { requireAdmin } from "@/lib/auth";
 import { Category } from "@/lib/models/Category";
 
 // helper slugify (in case you want to control it here, instead of pre-save hook)
@@ -11,7 +12,10 @@ const slugify = (value: string) =>
     .replace(/[^a-z0-9-]/g, "")
     .replace(/-+/g, "-");
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const denied = requireAdmin(req);
+  if (denied) return denied;
+
   await connectDB();
   // just sort by createdAt (newest first)
   const categories = await Category.find().sort({ createdAt: -1 });
@@ -19,6 +23,9 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const denied = requireAdmin(req);
+  if (denied) return denied;
+
   try {
     await connectDB();
     const { name } = await req.json();
