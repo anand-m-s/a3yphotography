@@ -80,7 +80,7 @@ export default function CategoriesPanel() {
   const handleDelete = async (id: string) => {
     const ok = await confirm({
       title: "Delete this category?",
-      description: "This action cannot be undone. All images in this category will remain, but the category will be removed.",
+      description: "This action cannot be undone. A category can only be deleted once it has no photos left.",
       confirmText: "Delete",
       cancelText: "Cancel",
     });
@@ -93,7 +93,8 @@ export default function CategoriesPanel() {
       });
 
       if (!res.ok) {
-        toast.error("Delete failed");
+        const json = await res.json().catch(() => null);
+        toast.error(json?.message || "Delete failed");
         return;
       }
 

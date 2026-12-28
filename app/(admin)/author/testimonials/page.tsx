@@ -70,7 +70,7 @@ export default function TestimonialsAdminPage() {
     const handleDelete = async (id: string) => {
         const ok = await confirm({
             title: "Delete testimonial?",
-            description: "This will permanently remove the testimonial.",
+            description: "This will permanently remove the testimonial and its photo.",
             confirmText: "Delete",
             cancelText: "Cancel",
         });
@@ -84,7 +84,11 @@ export default function TestimonialsAdminPage() {
                 return;
             }
             setItems((prev) => prev.filter((t) => t._id !== id));
-            toast.success("Deleted");
+            if (json.photoDeleted === false) {
+                toast.warning("Deleted, but its photo is still in Cloudinary. Please remove it there.");
+            } else {
+                toast.success("Deleted");
+            }
         } catch (err) {
             console.error(err);
             toast.error("Delete failed");

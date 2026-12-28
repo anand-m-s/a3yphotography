@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import { requireAdmin } from "@/lib/auth";
 import { refreshSite } from "@/lib/site-data";
+import { deleteUploadedPhoto } from "@/lib/cloudinary";
+import { Image } from "@/lib/models/Images";
 import { Testimonial } from "@/lib/models/Testimonial";
 
 type RouteContext = {
@@ -74,7 +76,13 @@ export async function DELETE(
     }
 
     refreshSite();
-    return NextResponse.json({ success: true });
+
+    // the review is gone; take its photo along, unless it is used elsewhere on the website
+    const usedElsewhere =
+      (await Image.exists({ url: doc.src })) || (await Testimonial.exists({ src: doc.src }));
+    const photoDeleted = usedElsewhere ? true : await deleteUploadedPhoto(doc.src);
+
+    return NextResponse.json({ success: true, photoDeleted });
   } catch (err: any) {
     console.error("Failed to delete testimonial:", err);
     return NextResponse.json(

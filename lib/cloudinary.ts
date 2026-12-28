@@ -55,6 +55,46 @@ export const signTestimonialUpload = (id: string) =>
   });
 
 /**
+ * Removes an uploaded photo for good. Returns false when it could not be removed.
+ * Only the live website may do this: a local copy or a preview uses the same Cloudinary
+ * account, and would take away photos that the live website still shows.
+ */
+export async function deleteUploadedPhoto(photoUrl: string) {
+  if (process.env.VERCEL_ENV !== "production") return true;
+
+  try {
+    const { cloudName, apiKey, apiSecret } = getConfig();
+
+    // only photos in our own folder: .../image/upload/v<version>/a3yphotography/<name>.<type>
+    const url = new URL(photoUrl);
+    const [, cloud, publicId] =
+      url.pathname.match(/^\/([^/]+)\/image\/upload\/v\d+\/(.+)\.[a-z0-9]+$/i) ?? [];
+    if (url.host !== "res.cloudinary.com" || cloud !== cloudName || !publicId?.startsWith(`${FOLDER}/`)) {
+      return false;
+    }
+
+    const params = {
+      invalidate: "true", // also from Cloudinary's delivery servers
+      public_id: decodeURIComponent(publicId),
+      timestamp: String(Math.floor(Date.now() / 1000)),
+    };
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/destroy`, {
+      method: "POST",
+      body: new URLSearchParams({ ...params, api_key: apiKey, signature: sign(params, apiSecret) }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    const { result } = await res.json();
+    if (result === "ok" || result === "not found") return true;
+
+    console.error("Cloudinary did not delete the photo:", res.status);
+  } catch (error) {
+    console.error("Deleting the photo failed:", error);
+  }
+  return false;
+}
+
+/**
  * Cloudinary signs its upload responses. Checking that signature proves the photo
  * was really uploaded. Returns the photo's URL, or null when the proof is wrong.
  */

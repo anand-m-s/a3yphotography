@@ -3,6 +3,7 @@ import { connectDB } from "@/lib/mongodb";
 import { requireAdmin } from "@/lib/auth";
 import { refreshSite } from "@/lib/site-data";
 import { Category } from "@/lib/models/Category";
+import { Image } from "@/lib/models/Images";
 
 type Params = { params: { id: string } };
 
@@ -83,6 +84,19 @@ export async function DELETE(
     const { id } = await context.params;
 
     await connectDB();
+
+    // its photos would stay on the website without a category, out of reach of the dashboard
+    const photos = await Image.countDocuments({ category: id });
+    if (photos > 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: `This category still has ${photos} ${photos === 1 ? "photo" : "photos"}. Delete them first under Images.`,
+        },
+        { status: 409 }
+      );
+    }
+
     const deleted = await Category.findByIdAndDelete(id);
 
     if (!deleted) {
