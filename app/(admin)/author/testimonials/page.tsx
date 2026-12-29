@@ -127,7 +127,7 @@ export default function TestimonialsAdminPage() {
                                 {t.src ? (
                                     <Image src={t.src} alt={t.name} width={56} height={56} className="object-cover" />
                                 ) : (
-                                    <div className="w-full h-full bg-neutral-200 flex items-center justify-center text-sm text-muted-foreground">
+                                    <div className="w-full h-full bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center text-sm text-muted-foreground">
                                         {t.name?.[0] ?? "?"}
                                     </div>
                                 )}
@@ -139,7 +139,7 @@ export default function TestimonialsAdminPage() {
                                         <p className="font-medium">
                                             {t.name}
                                             {t.status === "pending" && (
-                                                <span className="ml-2 rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-normal text-amber-700 dark:text-amber-300">
+                                                <span className="ml-2 rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-normal text-amber-800 dark:text-amber-300">
                                                     Waiting for approval
                                                 </span>
                                             )}

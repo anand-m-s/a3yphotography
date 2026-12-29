@@ -87,7 +87,9 @@ export function AdminShell({ children }: AdminShellProps) {
     <div
       className={cn(
         "mx-auto flex w-full  flex-1 flex-col rounded-md border border-neutral-200 bg-gray-100 md:flex-row dark:border-neutral-700 dark:bg-neutral-800",
-        "h-screen"
+        "h-screen",
+        // the usual grey for small text is too faint on the grey background here
+        "[--muted-foreground:var(--color-neutral-600)] dark:[--muted-foreground:var(--color-neutral-400)]"
       )}
     >
       <Sidebar open={open} setOpen={setOpen}>
