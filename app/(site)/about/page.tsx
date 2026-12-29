@@ -23,10 +23,12 @@ export default function AboutPage() {
             titleComponent={
               <>
                 <h1 className="text-4xl font-semibold text-black dark:text-white">
-                  About Me <br />
+                  About Me
+                  
+                   {/* <br />
                   <span className="text-4xl md:text-[6rem] font-bold mt-1 leading-none">
                     The Story behind the lens
-                  </span>
+                  </span> */}
                 </h1>
               </>
             }
@@ -47,7 +49,7 @@ export default function AboutPage() {
         {/* Header */}
         <div className="text-center mb-16 hidden md:block">
           <h1 className="font-serif text-4xl md:text-6xl mb-6">About Me</h1>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">The story behind the lens</p>
+          {/* <p className="text-lg text-muted-foreground max-w-2xl mx-auto">The story behind the lens</p> */}
         </div>
 
         {/* Main Content */}
