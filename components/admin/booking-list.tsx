@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BookingEditor } from "@/components/admin/booking-editor";
 import type { BookingActions } from "@/components/admin/use-bookings";
 import { Button } from "@/components/ui/button";
@@ -28,10 +28,12 @@ const whatsAppNumber = (phone: string) =>
 
 function BookingCard({
   booking,
+  selected,
   actions,
   onEdit,
 }: {
   booking: SavedBooking;
+  selected: boolean;
   actions: BookingActions;
   onEdit: () => void;
 }) {
@@ -40,6 +42,13 @@ function BookingCard({
   const passed = date < calendarDay() && (status === "pending" || status === "confirmed");
   const whatsApp = whatsAppNumber(phone);
 
+  const cardRef = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (!selected) return;
+    cardRef.current?.focus({ preventScroll: true });
+    cardRef.current?.scrollIntoView({ block: "center" });
+  }, [selected]);
+
   const handleStatus = async (next: BookingStatus) => {
     setSaving(true);
     await actions.setStatus(booking, next);
@@ -47,7 +56,14 @@ function BookingCard({
   };
 
   return (
-    <li className="rounded-md border border-border bg-background p-4">
+    <li
+      ref={cardRef}
+      tabIndex={selected ? -1 : undefined}
+      className={cn(
+        "rounded-md border border-border bg-background p-4 outline-none",
+        selected && "ring-2 ring-ring"
+      )}
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-medium break-words">{name}</p>
@@ -132,10 +148,12 @@ export function BookingList({
   bookings,
   actions,
   empty,
+  selectedId,
 }: {
   bookings: SavedBooking[];
   actions: BookingActions;
   empty: string;
+  selectedId?: string; // scrolled to and marked
 }) {
   const [editing, setEditing] = useState("");
 
@@ -156,6 +174,7 @@ export function BookingList({
           <BookingCard
             key={booking._id}
             booking={booking}
+            selected={booking._id === selectedId}
             actions={actions}
             onEdit={() => setEditing(booking._id)}
           />

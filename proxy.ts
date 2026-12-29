@@ -59,7 +59,10 @@ export function proxy(req: NextRequest) {
       const url = req.nextUrl.clone();
       url.pathname = "/author/login";
       // url.search = `from=${encodeURIComponent(pathname)}`;
+       url.search = "";
        url.searchParams.set("message", "login-required"); 
+       // for example a booking opened from a notification
+       if (pathname !== "/author") url.searchParams.set("from", pathname + req.nextUrl.search);
       return NextResponse.redirect(url);
     }
   }

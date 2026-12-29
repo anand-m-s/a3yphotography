@@ -4,6 +4,15 @@ import { useEffect, useState } from "react";
 import { useRouter, } from "next/navigation";
 import { toast } from "sonner";
 
+/** The dashboard page that was asked for before the login; never another website. */
+function getDestination() {
+  const from = new URLSearchParams(window.location.search).get("from") ?? "";
+  const url = URL.canParse(from, window.location.origin) && new URL(from, window.location.origin);
+  return url && url.origin === window.location.origin && url.pathname.startsWith("/author/")
+    ? url.pathname + url.search
+    : "/author";
+}
+
 export default function AuthorLoginPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -82,7 +91,7 @@ export default function AuthorLoginPage() {
         await new Promise((resolve) => setTimeout(resolve, 100));
 
         // FORCE real reload to solve production issue
-        window.location.href = "/author";
+        window.location.href = getDestination();
         return;
       }
 

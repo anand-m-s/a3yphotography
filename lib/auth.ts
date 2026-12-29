@@ -47,11 +47,19 @@ export function verifyTestimonialTicket(ticket: unknown): TestimonialTicket | nu
   }
 }
 
-/** True only for a valid, unexpired token that belongs to the configured admin. */
-export function isAdminToken(token: string | undefined) {
-  if (!token || !process.env.ADMIN_USERNAME) return false;
-  return verifyToken(token)?.username === process.env.ADMIN_USERNAME;
+/** Accounts that may use the dashboard and get its notifications. Currently one. */
+export const getAdmins = () => (process.env.ADMIN_USERNAME ? [process.env.ADMIN_USERNAME] : []);
+
+/** The admin a valid, unexpired token belongs to, otherwise null. */
+function getTokenAdmin(token: string | undefined) {
+  const username = token && verifyToken(token)?.username;
+  return typeof username === "string" && getAdmins().includes(username) ? username : null;
 }
+
+export const isAdminToken = (token: string | undefined) => getTokenAdmin(token) !== null;
+
+/** The logged-in admin. Use after requireAdmin(). */
+export const getAdmin = (req: NextRequest) => getTokenAdmin(req.cookies.get("admin_token")?.value);
 
 /**
  * Guard for admin API routes. Returns a 401 response to send back, or null when allowed:

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BookingCalendar } from "@/components/admin/booking-calendar";
 import { BookingList } from "@/components/admin/booking-list";
 import { BookingsPage } from "@/components/admin/bookings-page";
+import { NotificationSettings } from "@/components/admin/notification-settings";
 import { calendarDay } from "@/lib/booking";
 
 const headingClass =
@@ -43,6 +44,8 @@ export default function DashboardPage() {
                 </div>
               ))}
             </dl>
+
+            <NotificationSettings />
 
             <div className="grid items-start gap-8 xl:grid-cols-[3fr_2fr]">
               <div className="min-w-0 space-y-8">

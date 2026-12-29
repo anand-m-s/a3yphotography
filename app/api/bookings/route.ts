@@ -1,7 +1,8 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import { calendarDay, cleanBooking, validateBooking } from "@/lib/booking";
 import { Booking } from "@/lib/models/Booking";
+import { notifyNewBooking } from "@/lib/push";
 import { getClientIp, hitRateLimit } from "@/lib/rate-limit";
 import { verifyTurnstile } from "@/lib/turnstile";
 
@@ -68,7 +69,11 @@ export async function POST(req: NextRequest) {
       source: "website",
       createdAt: { $gt: new Date(Date.now() - DAY_MS) },
     });
-    if (!already) await Booking.create({ ...booking, status: "pending", source: "website" });
+    if (!already) {
+      const saved = await Booking.create({ ...booking, status: "pending", source: "website" });
+      // once the visitor has the answer, so notifications can never delay or break a booking
+      after(() => notifyNewBooking(String(saved._id), booking));
+    }
 
     return NextResponse.json({ success: true }, { status: already ? 200 : 201 });
   } catch (error) {

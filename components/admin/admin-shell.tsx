@@ -11,6 +11,7 @@ import {
   IconLayoutDashboard,
 } from "@tabler/icons-react";
 import { motion } from "motion/react";
+import { forgetThisDevice } from "@/lib/push-client";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import Link from "next/link";
@@ -33,6 +34,7 @@ export function AdminShell({ children }: AdminShellProps) {
   const handleLogout = async () => {
     try {
       setOpen(false);
+      await forgetThisDevice(); // while still logged in, so the server may remove it
       await fetch("/api/admin/logout", { method: "POST" });
       toast.success("logout")
     } catch (e) {
