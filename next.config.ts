@@ -25,8 +25,8 @@ const isDev = process.env.NODE_ENV === "development";
 // in advance, so those have to stay allowed; everything else is limited to known hosts.
 const contentSecurityPolicy = [
   "default-src 'self'",
-  // Cloudflare: the spam check of the review form. The development server needs the last two.
-  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com${isDev ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""}`,
+  // Cloudflare: the spam check of the review form. The development server needs the last one.
+  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com${isDev ? " 'unsafe-eval'" : ""}`,
   "frame-src https://challenges.cloudflare.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data: https://res.cloudinary.com",

@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { FormNotice, NoticeLink } from "@/components/legal/form-notice";
 import { Field } from "@/components/ui/form-field";
 import { useTurnstile } from "@/components/use-turnstile";
 import { packages } from "@/lib/packages";
+import { BOOKING_TERMS_READY } from "@/lib/legal";
 import { postJson } from "@/lib/post-json";
 import {
   DETAILS_MAX,
@@ -225,9 +227,23 @@ export function BookingForm({
         {/* spam check, only visible when Cloudflare asks for a click */}
         <div ref={containerRef} className="empty:hidden" />
 
+        <FormNotice id="booking-privacy">
+          I use these details only to answer your request and prepare your session. They are stored
+          in my booking system and passed to WhatsApp when it opens. More in the{" "}
+          <NoticeLink href="/privacy-policy">Privacy Policy</NoticeLink>
+          {BOOKING_TERMS_READY && (
+            <>
+              {" "}
+              and <NoticeLink href="/booking-terms">Booking Terms</NoticeLink>
+            </>
+          )}
+          .
+        </FormNotice>
+
         <button
           type="submit"
           disabled={saving}
+          aria-describedby="booking-privacy"
           className="disabled:opacity-60 cursor-pointer w-full inline-flex items-center justify-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-shadow shadow-md
      bg-black text-white hover:bg-neutral-900
      dark:bg-white dark:text-black dark:hover:bg-neutral-200"

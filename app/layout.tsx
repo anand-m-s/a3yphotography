@@ -2,7 +2,6 @@ import type React from "react"
 import type { Metadata } from "next"
 import { GeistSans } from "geist/font/sans"
 import { Playfair_Display } from "next/font/google"
-import { Analytics } from "@vercel/analytics/next"
 import { ThemeProvider } from "@/components/theme-provider"
 import { SonnerProvider } from "@/components/sonner-provider"
 import { ConfirmProvider } from "@/components/ui/confirm-dialog";
@@ -52,7 +51,6 @@ export default function RootLayout({
           </ConfirmProvider>
           <SonnerProvider />
         </ThemeProvider>
-        <Analytics />
       </body>
     </html>
   )

@@ -1,3 +1,13 @@
+import Link from "next/link";
+import { BOOKING_TERMS_READY } from "@/lib/legal";
+
+const legalLinks = [
+    { href: "/privacy-policy", label: "Privacy Policy" },
+    { href: "/legal-notice", label: "Legal Notice" },
+    { href: "/cookie-policy", label: "Cookie Policy" },
+    ...(BOOKING_TERMS_READY ? [{ href: "/booking-terms", label: "Booking Terms" }] : []),
+];
+
 export function Footer() {
 
     return (
@@ -60,6 +70,22 @@ export function Footer() {
                             </svg>
                         </a>
                     </div>
+
+                    {/* Legal */}
+                    <nav aria-label="Legal">
+                        <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm">
+                            {legalLinks.map(({ href, label }) => (
+                                <li key={href} className="flex">
+                                    <Link
+                                        href={href}
+                                        className="py-1 text-muted-foreground hover:text-foreground transition-colors"
+                                    >
+                                        {label}
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </nav>
 
                     {/* Copyright */}
                     <p className="text-xs text-muted-foreground">

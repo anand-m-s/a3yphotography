@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { toast } from "sonner";
+import { FormNotice, NoticeLink } from "@/components/legal/form-notice";
 import { useTurnstile } from "@/components/use-turnstile";
 import { postJson } from "@/lib/post-json";
 import { uploadImage } from "@/lib/upload";
@@ -215,6 +216,14 @@ export function TestimonialForm() {
           <div>{form.quote.length}/{QUOTE_MAX}</div>
         </div>
 
+        <FormNotice id="testimonial-privacy">
+          By sending this form, you agree that your name, photo and review may be shown publicly on
+          this website. I read each review before it appears; the website does not check whether the
+          writer booked a session. The photo is stored with Cloudinary. You can ask me to remove
+          everything at any time. More in the{" "}
+          <NoticeLink href="/privacy-policy">Privacy Policy</NoticeLink>.
+        </FormNotice>
+
         {/* Submit */}
         <div>
           {/* Spam check: takes no space unless Cloudflare needs the visitor to click */}
@@ -223,6 +232,7 @@ export function TestimonialForm() {
             type="submit"
             disabled={submitting}
             aria-busy={submitting}
+            aria-describedby="testimonial-privacy"
             className="cursor-pointer w-full inline-flex items-center justify-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-shadow shadow-md
      bg-black text-white hover:bg-neutral-900
      dark:bg-white dark:text-black dark:hover:bg-neutral-200
