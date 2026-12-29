@@ -138,24 +138,7 @@ export default function ServicesPage({ images }: { images: { src: string; alt: s
             >
                 <BookingForm selectedPackage={selectedPackage} onSelectPackage={setSelectedPackage} />
             </section>
-
-            {/* CTA */}
-            {/* <section className="text-center pb-24 px-6">
-                <h2 className="text-3xl font-serif mb-4">
-                    Let’s Capture Your Story
-                </h2>
-
-                <p className="text-muted-foreground mb-6">
-                    Reach out to plan your perfect shoot.
-                </p>
-
-                <Link
-                    href="/contact"
-                    className="px-6 py-3 rounded-full bg-black text-white dark:bg-white dark:text-black text-sm"
-                >
-                    Contact Me
-                </Link>
-            </section> */}
+            
         </div>
     );
 }

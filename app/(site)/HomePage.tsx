@@ -350,7 +350,7 @@ export default function HomePage({
               rel="noopener noreferrer"
               className="text-sm tracking-widest underline underline-offset-4 text-muted-foreground hover:text-foreground transition-colors"
             >
-              See our reviews on Google
+              Read more reviews on Google
             </a>
           </div>
         </div>
