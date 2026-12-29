@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { IconLogout, IconMenu2, IconX, type Icon } from "@tabler/icons-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { ThemeToggle } from "@/components/admin/theme-toggle";
 import { useModalFocus } from "@/components/use-modal-focus";
 import { cn } from "@/lib/utils";
 
@@ -54,16 +55,19 @@ export function MobileMenu({ brand, links, onLogout }: MobileMenuProps) {
     <div className="shrink-0 md:hidden">
       <header className="flex h-14 items-center justify-between border-b border-black/10 px-4 dark:border-white/10 dark:bg-neutral-900">
         {brand}
-        <button
-          type="button"
-          aria-label="Open menu"
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          className={iconButton}
-          onClick={() => setOpen(true)}
-        >
-          <IconMenu2 className="h-6 w-6" />
-        </button>
+        <div className="flex items-center">
+          <ThemeToggle className={cn(iconButton, "mr-0")} />
+          <button
+            type="button"
+            aria-label="Open menu"
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            className={iconButton}
+            onClick={() => setOpen(true)}
+          >
+            <IconMenu2 className="h-6 w-6" />
+          </button>
+        </div>
       </header>
 
       <MotionConfig reducedMotion="user">

@@ -12,6 +12,7 @@ import {
 } from "@tabler/icons-react";
 import { motion } from "motion/react";
 import { MobileMenu } from "@/components/admin/mobile-menu";
+import { ThemeToggle } from "@/components/admin/theme-toggle";
 import { forgetThisDevice } from "@/lib/push-client";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
@@ -88,11 +89,15 @@ export function AdminShell({ children }: AdminShellProps) {
                 />
               ))}
 
+              <ThemeToggle className="mt-4 flex cursor-pointer items-center gap-2 rounded-md px-1 py-2 text-neutral-700 hover:bg-neutral-200 dark:text-neutral-200 dark:hover:bg-neutral-700">
+                {open && <span className="whitespace-pre text-sm">Switch theme</span>}
+              </ThemeToggle>
+
               {loggedIn && (
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="cursor-pointer flex items-center gap-2 px-1 py-2 rounded-md hover:bg-neutral-200 dark:hover:bg-neutral-700 text-left mt-4"
+                  className="cursor-pointer flex items-center gap-2 px-1 py-2 rounded-md hover:bg-neutral-200 dark:hover:bg-neutral-700 text-left"
                 >
                   <IconArrowLeft className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200" />
                   <span className="text-sm text-neutral-800 dark:text-neutral-100">
