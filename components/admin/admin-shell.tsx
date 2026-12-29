@@ -1,16 +1,17 @@
 "use client";
 
 import React, { useState } from "react";
-import { Sidebar, SidebarBody, SidebarLink } from "@/components/ui/sidebar";
+import { DesktopSidebar, Sidebar, SidebarLink } from "@/components/ui/sidebar";
 import {
   IconAdjustmentsHeart,
   IconArrowLeft,
   IconCalendarEvent,
-  IconCategory,
   IconFileImport,
+  IconFolders,
   IconLayoutDashboard,
 } from "@tabler/icons-react";
 import { motion } from "motion/react";
+import { MobileMenu } from "@/components/admin/mobile-menu";
 import { forgetThisDevice } from "@/lib/push-client";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
@@ -18,6 +19,14 @@ import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { toast } from "sonner";
 
+
+const links = [
+  { label: "Dashboard", href: "/author", icon: IconLayoutDashboard },
+  { label: "Bookings", href: "/author/bookings", icon: IconCalendarEvent },
+  { label: "Categories", href: "/author/categories", icon: IconFolders },
+  { label: "Images", href: "/author/images", icon: IconFileImport },
+  { label: "Testimonials", href: "/author/testimonials", icon: IconAdjustmentsHeart },
+];
 
 type AdminShellProps = {
   children: React.ReactNode;
@@ -29,6 +38,7 @@ export function AdminShell({ children }: AdminShellProps) {
 
   const router = useRouter();
   const pathname = usePathname();
+  const loggedIn = pathname !== "/author/login";
 
 
   const handleLogout = async () => {
@@ -44,45 +54,6 @@ export function AdminShell({ children }: AdminShellProps) {
     }
   };
 
-  const links = [
-    {
-      label: "Dashboard",
-      href: "/author",
-      icon: (
-        <IconLayoutDashboard className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200" />
-      ),
-    },
-    {
-      label: "Bookings",
-      href: "/author/bookings",
-      icon: (
-        <IconCalendarEvent className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200" />
-      ),
-    },
-    {
-      label: "Categories",
-      href: "/author/categories", // adjust to your route
-      icon: (
-        <IconCategory className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200" />
-      ),
-    },
-    {
-      label: "Images",
-      href: "/author/images",
-      icon: (
-        <IconFileImport className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200" />
-      ),
-    },
-    {
-      label: "Testimonials",
-      href: "/author/testimonials",
-      icon: (
-        <IconAdjustmentsHeart className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200" />
-      ),
-    },
-
-  ];
-
   return (
     <div
       className={cn(
@@ -92,16 +63,32 @@ export function AdminShell({ children }: AdminShellProps) {
         "[--muted-foreground:var(--color-neutral-600)] dark:[--muted-foreground:var(--color-neutral-400)]"
       )}
     >
+      <MobileMenu
+        brand={<Logo />}
+        links={links}
+        onLogout={loggedIn ? handleLogout : undefined}
+      />
+
       <Sidebar open={open} setOpen={setOpen}>
-        <SidebarBody className="justify-between gap-10">
+        <DesktopSidebar className="justify-between gap-10">
           <div className="flex flex-1 flex-col overflow-x-hidden overflow-y-auto">
             {open ? <Logo /> : <LogoIcon />}
             <div className="mt-8 flex flex-col gap-2">
-              {links.map((link, idx) => (
-                <SidebarLink key={idx} link={link} className="px-1" />
+              {links.map(({ label, href, icon: LinkIcon }) => (
+                <SidebarLink
+                  key={href}
+                  link={{
+                    label,
+                    href,
+                    icon: (
+                      <LinkIcon className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-200" />
+                    ),
+                  }}
+                  className="px-1"
+                />
               ))}
 
-              {pathname !== "/author/login" && (
+              {loggedIn && (
                 <button
                   type="button"
                   onClick={handleLogout}
@@ -116,12 +103,12 @@ export function AdminShell({ children }: AdminShellProps) {
             </div>
 
           </div>
-        </SidebarBody>
+        </DesktopSidebar>
       </Sidebar>
 
       {/* Main admin content area */}
       <main className="flex flex-1 overflow-y-auto">
-        <div className="flex h-full w-full flex-1 flex-col gap-4 rounded-tl-2xl  border-neutral-200  p-4 md:p-8 dark:border-neutral-700 dark:bg-neutral-900">
+        <div className="flex h-full w-full flex-1 flex-col gap-4 md:rounded-tl-2xl  border-neutral-200  p-4 md:p-8 dark:border-neutral-700 dark:bg-neutral-900">
           {children}
         </div>
       </main>
@@ -144,6 +131,7 @@ const Logo = () => {
   return (
     <Link
       href="/author"
+      prefetch={false}
       className="relative z-20 flex h-9 items-center gap-3 text-black dark:text-white"
     >
       <LogoImage />
