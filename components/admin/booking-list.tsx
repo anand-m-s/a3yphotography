@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { BookingEditor } from "@/components/admin/booking-editor";
 import type { BookingActions } from "@/components/admin/use-bookings";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   BOOKING_STATUSES,
   calendarDay,
@@ -141,6 +142,34 @@ function BookingCard({
         </div>
       </div>
     </li>
+  );
+}
+
+/** Has the size of a list of booking cards. */
+export function BookingListSkeleton({ count }: { count: number }) {
+  return (
+    <div className="grid gap-3">
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i} className="rounded-md border border-border bg-background p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <Skeleton className="my-1 h-4 w-36" />
+              <Skeleton className="mt-1.5 mb-0.5 h-4 w-28" />
+            </div>
+            <Skeleton className="h-8 w-28 shrink-0 rounded-full" />
+          </div>
+          <Skeleton className="mt-2.5 h-4 w-56" />
+          <Skeleton className="mt-2 h-4 w-44" />
+          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2">
+            <Skeleton className="my-0.5 h-3 w-48" />
+            <div className="flex gap-2">
+              <Skeleton className="h-8 w-13" />
+              <Skeleton className="h-8 w-17" />
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
 

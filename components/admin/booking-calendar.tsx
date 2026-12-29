@@ -4,10 +4,39 @@ import { useState } from "react";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { statusColors } from "@/components/admin/booking-list";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { calendarDay, formatDay, type SavedBooking } from "@/lib/booking";
 import { cn } from "@/lib/utils";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const cardClass = "rounded-2xl border border-border bg-background/80 p-4 shadow-sm sm:p-6";
+
+/** Has the size of the calendar in a month of five weeks. */
+export function BookingCalendarSkeleton() {
+  return (
+    <div className={cardClass}>
+      <div className="mb-4 flex h-8 items-center justify-center">
+        <Skeleton className="h-4 w-32" />
+      </div>
+      <div className="grid grid-cols-7 gap-1 text-center">
+        {WEEKDAYS.map((day) => (
+          <span key={day} aria-hidden="true" className="pb-1 text-xs text-muted-foreground">
+            {day}
+          </span>
+        ))}
+        {Array.from({ length: 35 }, (_, i) => (
+          <div key={i} className="flex h-10 items-center justify-center">
+            <Skeleton className="size-7" />
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 border-t border-border pt-4">
+        <Skeleton className="my-0.5 h-4 w-32" />
+        <Skeleton className="mt-2 mb-0.5 h-4 w-48" />
+      </div>
+    </div>
+  );
+}
 
 /** A month with its appointments. Choosing a day shows who is booked. */
 export function BookingCalendar({ bookings }: { bookings: SavedBooking[] }) {
@@ -36,7 +65,7 @@ export function BookingCalendar({ bookings }: { bookings: SavedBooking[] }) {
   const chosen = byDay.get(selected) ?? [];
 
   return (
-    <div className="rounded-2xl border border-border bg-background/80 p-4 shadow-sm sm:p-6">
+    <div className={cardClass}>
       <div className="mb-4 flex items-center justify-between">
         <Button size="icon-sm" variant="ghost" onClick={() => move(-1)} aria-label="Previous month">
           <IconChevronLeft />

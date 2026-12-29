@@ -3,8 +3,11 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { adminFetch } from "@/lib/admin-fetch";
 import { getThisDevice, isPushSupported, subscribe, unsubscribe } from "@/lib/push-client";
+
+const cardClass = "rounded-2xl border border-border bg-background/80 p-4 shadow-sm sm:p-6";
 
 type Device = { _id: string; device: string; createdAt: string };
 
@@ -30,6 +33,7 @@ const isAppleMobile = () =>
 export function NotificationSettings() {
   const [publicKey, setPublicKey] = useState<string | null>(null);
   const [devices, setDevices] = useState<Device[] | null>(null); // null while loading
+  const [failed, setFailed] = useState(false);
   const [thisDevice, setThisDevice] = useState("");
   const [blocked, setBlocked] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -44,11 +48,27 @@ export function NotificationSettings() {
       })
       .catch((err) => {
         console.error(err);
+        setFailed(true);
         toast.error("The notification settings could not be loaded.");
       });
   }, []);
 
-  if (!devices) return null;
+  if (failed) return null;
+  if (!devices) {
+    return (
+      <div className={cardClass}>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0 flex-1 basis-64">
+            <p className="font-medium">Notifications</p>
+            <Skeleton className="my-0.5 h-4 w-80" />
+            {/* the text needs a second line on phones */}
+            <Skeleton className="mt-1 mb-0.5 h-4 w-40 sm:hidden" />
+          </div>
+          <Skeleton className="h-9 w-40" />
+        </div>
+      </div>
+    );
+  }
 
   const enabled = devices.some((d) => d._id === thisDevice);
 
@@ -104,7 +124,7 @@ export function NotificationSettings() {
   return (
     <section
       aria-labelledby="notifications-title"
-      className="rounded-2xl border border-border bg-background/80 p-4 shadow-sm sm:p-6"
+      className={cardClass}
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0 flex-1 basis-64">

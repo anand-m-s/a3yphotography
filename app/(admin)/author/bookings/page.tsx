@@ -1,12 +1,30 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BookingList } from "@/components/admin/booking-list";
+import { BookingList, BookingListSkeleton } from "@/components/admin/booking-list";
 import { BookingsPage } from "@/components/admin/bookings-page";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { BOOKING_STATUSES, type BookingStatus } from "@/lib/booking";
 
 const FILTERS = ["all", ...BOOKING_STATUSES] as const;
+
+const skeleton = (
+  <div className="space-y-4">
+    <div className="flex flex-wrap gap-2">
+      {FILTERS.map((option) => (
+        // the hidden text makes it as wide as the button
+        <Skeleton
+          key={option}
+          className="flex h-8 items-center px-3 text-sm font-medium text-transparent capitalize select-none"
+        >
+          {option} (0)
+        </Skeleton>
+      ))}
+    </div>
+    <BookingListSkeleton count={4} />
+  </div>
+);
 
 export default function AllBookingsPage() {
   const [filter, setFilter] = useState<"all" | BookingStatus>("all");
@@ -18,7 +36,7 @@ export default function AllBookingsPage() {
   }, []);
 
   return (
-    <BookingsPage title="Bookings">
+    <BookingsPage title="Bookings" skeleton={skeleton}>
       {(bookings, actions) => {
         const matching = (option: typeof filter) =>
           option === "all" ? bookings : bookings.filter((b) => b.status === option);
