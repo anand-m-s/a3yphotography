@@ -36,39 +36,6 @@ export default function AuthorLoginPage() {
     }
   }, []);
 
-  // const handleSubmit = async (e: React.FormEvent) => {
-  //   e.preventDefault();
-  //   setLoading(true);
-  //   setError("");
-  //   try {
-  //     const res = await fetch("/api/admin/login", {
-  //       method: "POST",
-  //       headers: { "Content-Type": "application/json" },
-  //       body: JSON.stringify({ username, password }),
-  //       cache: "no-store",
-  //     });
-  //     const json = await res.json();
-
-  //     console.log(res)
-  //     if (res.ok && json.success) {
-  //       // router.refresh();
-  //       // router.replace("/author");
-  //       router.refresh();               // revalidate server components
-
-  //       await new Promise((r) => setTimeout(r, 100));
-  //       router.replace("/author");
-  //       toast.success("login success")
-  //     } else {
-  //       setError(json.message || "Login failed");
-  //     }
-  //   } catch (err) {
-  //     setError("Network error");
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -142,7 +109,7 @@ export default function AuthorLoginPage() {
 
         <button
           type="submit"
-          className="w-full py-2 rounded-md inline-flex items-center justify-center gap-2 text-sm font-medium
+          className="cursor-pointer w-full py-2 rounded-md inline-flex items-center justify-center gap-2 text-sm font-medium
                  bg-black text-white hover:bg-neutral-900
                  dark:bg-white dark:text-black dark:hover:bg-neutral-200
                  disabled:opacity-60 disabled:cursor-not-allowed transition"
