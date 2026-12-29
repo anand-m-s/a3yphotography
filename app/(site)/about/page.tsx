@@ -1,7 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { ContainerScroll } from "@/components/ui/container-scroll-animation"
+import { ContainerScroll, TiltedFrame } from "@/components/ui/container-scroll-animation"
 import { Metadata } from "next"
 import { pageMetadata } from "@/lib/seo"
 
@@ -53,9 +53,17 @@ export default function AboutPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 mb-24 max-w-6xl mx-auto">
           {/* Image */}
-          <div className="relative aspect-[3/4] rounded-sm overflow-hidden hidden md:block">
-            <Image src="/gallery/Aby/_O1A2808bw.jpg" alt="Abhishek Das, photographer in Paris" fill className="object-cover" />
-          </div>
+          <TiltedFrame className="hidden md:block w-full max-w-md lg:max-w-sm xl:max-w-md mx-auto mb-20 lg:mb-0 self-center">
+            <Image
+              src="/gallery/Aby/_O1A2808bw.jpg"
+              alt="Abhishek Das, photographer in Paris"
+              width={3648}
+              height={5472}
+              sizes="448px"
+              className="w-full h-auto"
+              draggable={false}
+            />
+          </TiltedFrame>
 
           {/* Bio */}
           <div className="flex flex-col justify-center">
