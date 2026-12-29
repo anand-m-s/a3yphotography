@@ -36,6 +36,7 @@ export default function AboutPage() {
               alt="Abhishek Das, photographer in Paris"
               height={720}
               width={1400}
+              sizes="100vw"
               className="mx-auto rounded-2xl object-cover h-full object-left-top"
               draggable={false}
             />

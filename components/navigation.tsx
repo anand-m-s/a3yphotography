@@ -226,7 +226,7 @@ export function Navigation() {
                                     )}
                                     sizes="112px"
                                     priority
-                                    onLoadingComplete={() => setImgLoaded(true)}
+                                    onLoad={() => setImgLoaded(true)}
                                 />
                             </div>
 

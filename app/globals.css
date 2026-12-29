@@ -129,6 +129,7 @@
 /* keeps what you tab to or jump to clear of the fixed navigation bar */
 html {
   scroll-padding-top: 5rem;
+  position: relative; /* Motion measures the scroll animations against it */
 }
 
 /* keyboard focus: two colours, so it shows on photos and in both themes */
