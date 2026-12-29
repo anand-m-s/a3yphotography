@@ -268,7 +268,7 @@ export function BookingForm({
               </a>
             </>
           ) : (
-            "Your inquiry is saved so we can reply faster, then WhatsApp opens with your details."
+            " "
           )}
         </p>
       </div>
