@@ -36,7 +36,7 @@ export async function PATCH(req: NextRequest, context: RouteContext) {
     const updated = await Booking.findByIdAndUpdate(
       id,
       { $set: { ...changes, status } },
-      { new: true }
+      { returnDocument: "after" }
     );
     if (!updated) return fail(404, "Booking not found");
 

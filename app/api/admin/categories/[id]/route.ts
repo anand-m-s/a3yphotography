@@ -44,7 +44,7 @@ export async function PATCH(
           slug,
         },
       },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!updated) {

@@ -15,11 +15,10 @@ const CategorySchema = new Schema<ICategory>(
 );
 
 // Auto-create slug if missing
-CategorySchema.pre("save", function (next) {
+CategorySchema.pre("save", function () {
   if (!this.slug) {
     this.slug = this.name.toLowerCase().replace(/\s+/g, "-");
   }
-  next();
 });
 
 export const Category =

@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
           keys,
         },
       },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: "after" }
     )
       .select("device createdAt")
       .lean();

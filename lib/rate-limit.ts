@@ -23,7 +23,7 @@ export async function hitRateLimit(limit: Limit) {
     RateLimit.findOneAndUpdate(
       { _id: keyFor(limit) },
       { $inc: { count: 1 }, $setOnInsert: { expiresAt: new Date(windowEnd) } },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: "after" }
     ).lean<{ count: number }>();
 
   let record;

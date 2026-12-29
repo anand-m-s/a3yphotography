@@ -33,7 +33,7 @@ export async function PATCH(
     const doc = await Testimonial.findByIdAndUpdate(
       id,
       { $set: { status: "approved" } },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!doc) {
