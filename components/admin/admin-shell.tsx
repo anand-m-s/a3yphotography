@@ -9,10 +9,12 @@ import {
   IconFileImport,
   IconFolders,
   IconLayoutDashboard,
+  IconPackage,
 } from "@tabler/icons-react";
 import { motion } from "motion/react";
 import { MobileMenu } from "@/components/admin/mobile-menu";
 import { ThemeToggle } from "@/components/admin/theme-toggle";
+import { useSessionGuard } from "@/components/admin/use-session-guard";
 import { forgetThisDevice } from "@/lib/push-client";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
@@ -24,6 +26,7 @@ import { toast } from "sonner";
 const links = [
   { label: "Dashboard", href: "/author", icon: IconLayoutDashboard },
   { label: "Bookings", href: "/author/bookings", icon: IconCalendarEvent },
+  { label: "Packages", href: "/author/packages", icon: IconPackage },
   { label: "Categories", href: "/author/categories", icon: IconFolders },
   { label: "Images", href: "/author/images", icon: IconFileImport },
   { label: "Testimonials", href: "/author/testimonials", icon: IconAdjustmentsHeart },
@@ -40,19 +43,23 @@ export function AdminShell({ children }: AdminShellProps) {
   const router = useRouter();
   const pathname = usePathname();
   const loggedIn = pathname !== "/author/login";
+  const { hidden, hide } = useSessionGuard(!loggedIn);
 
 
   const handleLogout = async () => {
     try {
       setOpen(false);
       await forgetThisDevice(); // while still logged in, so the server may remove it
-      await fetch("/api/admin/logout", { method: "POST" });
-      toast.success("logout")
+      const res = await fetch("/api/admin/logout", { method: "POST" });
+      if (!res.ok) throw new Error(`Logout answered ${res.status}`);
     } catch (e) {
       console.error("Logout failed", e);
-    } finally {
-      router.replace("/author/login");
+      toast.error("Logout failed. Please try again.");
+      return; // still logged in
     }
+    hide();
+    toast.success("logout")
+    router.replace("/author/login");
   };
 
   return (
@@ -114,7 +121,7 @@ export function AdminShell({ children }: AdminShellProps) {
       {/* Main admin content area */}
       <main className="flex flex-1 overflow-y-auto">
         <div className="flex h-full w-full flex-1 flex-col gap-4 md:rounded-tl-2xl  border-neutral-200  p-4 md:p-8 dark:border-neutral-700 dark:bg-neutral-900">
-          {children}
+          {!hidden && children}
         </div>
       </main>
     </div>

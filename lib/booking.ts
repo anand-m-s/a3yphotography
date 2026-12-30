@@ -1,9 +1,8 @@
 import { cleanLines, cleanText } from "@/lib/clean-text";
-import { packages } from "@/lib/packages";
+import { OTHER_PACKAGE, formatPrice, type Package } from "@/lib/packages";
 
 export const WHATSAPP_NUMBER = "33759624141"; // international format, digits only
 
-export const OTHER_PACKAGE = "Something else";
 export const NAME_MAX = 60;
 export const PHONE_MAX = 25;
 export const LOCATION_MAX = 120;
@@ -50,20 +49,19 @@ export const cleanBooking = (input: any): Booking => ({
   details: cleanLines(input?.details),
 });
 
-const isPackage = (title: string) =>
-  title === OTHER_PACKAGE || packages.some((pkg) => pkg.title === title);
-
 const isRealDay = (day: string) => {
   const date = new Date(`${day}T00:00:00Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(day);
 };
 
 /**
- * Checks a booking, in the browser and again on the server. "manual" is for bookings the
- * admin adds: those may be in the past and have no phone number.
+ * Checks a booking, in the browser and again on the server. "packages" are the titles that
+ * may be chosen, besides "Something else". "manual" is for bookings the admin adds: those
+ * may be in the past and have no phone number.
  */
 export function validateBooking(
   booking: Booking,
+  packages: string[],
   {
     manual = false,
     minDate = calendarDay(),
@@ -76,7 +74,10 @@ export function validateBooking(
   const name = oneLine(booking.name);
   const location = oneLine(booking.location);
 
-  if (!isPackage(booking.package)) errors.package = "Please choose a package.";
+  if (!booking.package) errors.package = "Please choose a package.";
+  else if (booking.package !== OTHER_PACKAGE && !packages.includes(booking.package)) {
+    errors.package = "This package is no longer offered. Please reload the page and choose again.";
+  }
 
   if (name.length < 2) errors.name = manual ? "Please enter a name." : "Please enter your name.";
   else if (name.length > NAME_MAX) errors.name = "This name is too long.";
@@ -114,14 +115,14 @@ export const formatDay = (day: string) =>
   });
 
 /** WhatsApp link with the booking filled in. The visitor still presses send. */
-export function getWhatsAppUrl(booking: Booking) {
+export function getWhatsAppUrl(booking: Booking, packages: Package[]) {
   const chosen = packages.find((pkg) => pkg.title === booking.package);
   const details = booking.details.trim();
 
   const message = [
     "Hi Abhishek, I'd like to book a photoshoot.",
     "",
-    `*Package:* ${chosen ? `${chosen.title} (${chosen.duration}, ${chosen.price})` : booking.package}`,
+    `*Package:* ${chosen ? `${chosen.title} (${chosen.duration}, ${formatPrice(chosen)})` : booking.package}`,
     `*Name:* ${oneLine(booking.name)}`,
     `*Phone:* ${oneLine(booking.phone)}`,
     `*Date:* ${formatDay(booking.date)}`,

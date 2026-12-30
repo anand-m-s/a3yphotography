@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { WHATSAPP_NUMBER } from "@/lib/booking";
 import { GOOGLE_PROFILE_URL } from "@/lib/links";
-import { packages } from "@/lib/packages";
+import { CURRENCIES, formatPrice, getPriceRange, type Package } from "@/lib/packages";
 
 export const SITE_URL = "https://a3yphotography.com";
 const SITE_NAME = "A3Y Photography";
@@ -39,8 +39,14 @@ export function pageMetadata({
   };
 }
 
+/** "€120 - €350"; left out without packages. */
+function priceRange(packages: Package[]) {
+  const range = getPriceRange(packages);
+  return range && { priceRange: `${formatPrice(range.lowest)} - ${formatPrice(range.highest)}` };
+}
+
 /** Tells search engines what the business is, where it is and what it offers. */
-export const businessJsonLd = {
+export const businessJsonLd = (packages: Package[]) => ({
   "@context": "https://schema.org",
   "@graph": [
     {
@@ -63,28 +69,30 @@ export const businessJsonLd = {
       email: "aby.7269@gmail.com",
       address: { "@type": "PostalAddress", addressLocality: "Paris", addressCountry: "FR" },
       hasMap: GOOGLE_PROFILE_URL,
-      priceRange: `${packages[0].price} - ${packages[packages.length - 1].price}`,
+      ...priceRange(packages),
       founder: { "@type": "Person", name: "Abhishek Das", jobTitle: "Photographer" },
       sameAs: [
         "https://www.instagram.com/aby7269/",
         "https://www.facebook.com/aby7269",
         "https://www.behance.net/aby7269",
       ],
-      hasOfferCatalog: {
-        "@type": "OfferCatalog",
-        name: "Photography packages",
-        itemListElement: packages.map((pkg) => ({
-          "@type": "Offer",
-          price: pkg.price.replace(/\D/g, ""),
-          priceCurrency: "EUR",
-          url: `${SITE_URL}/services`,
-          itemOffered: {
-            "@type": "Service",
-            name: pkg.title,
-            description: [pkg.duration, ...pkg.features].join(", "),
-          },
-        })),
-      },
+      ...(packages.length > 0 && {
+        hasOfferCatalog: {
+          "@type": "OfferCatalog",
+          name: "Photography packages",
+          itemListElement: packages.map((pkg) => ({
+            "@type": "Offer",
+            price: String(pkg.price),
+            priceCurrency: CURRENCIES[pkg.currency],
+            url: `${SITE_URL}/services`,
+            itemOffered: {
+              "@type": "Service",
+              name: pkg.title,
+              description: [pkg.duration, ...pkg.features].join(", "),
+            },
+          })),
+        },
+      }),
     },
   ],
-};
+});

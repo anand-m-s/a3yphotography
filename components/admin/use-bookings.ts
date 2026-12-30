@@ -3,31 +3,13 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useConfirm } from "@/components/ui/confirm-dialog";
-import { adminFetch } from "@/lib/admin-fetch";
+import { adminRequest } from "@/lib/admin-fetch";
 import type { Booking, BookingStatus, SavedBooking } from "@/lib/booking";
 
 export type BookingInput = Booking & { status: BookingStatus };
 
-/** Talks to the bookings API. Shows the message and returns null when something went wrong. */
-async function request<T>(path: string, method: string, body?: unknown): Promise<T | null> {
-  try {
-    const res = await adminFetch(`/api/admin/bookings${path}`, {
-      method,
-      cache: "no-store",
-      ...(body !== undefined && {
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      }),
-    });
-    const json = await res.json();
-    if (res.ok && json.success) return json.data ?? true;
-    toast.error(json.message || "Something went wrong. Please try again.");
-  } catch (err) {
-    console.error(err);
-    toast.error("Something went wrong. Please try again.");
-  }
-  return null;
-}
+const request = <T>(path: string, method: string, body?: unknown) =>
+  adminRequest<T>(`/api/admin/bookings${path}`, method, body);
 
 /** All bookings (null while loading) and everything the admin can do with them. */
 export function useBookings() {

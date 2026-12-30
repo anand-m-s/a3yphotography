@@ -4,10 +4,16 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 import DomeGallery from "@/components/DomeGallery";
 import { BookingForm } from "@/components/booking-form";
-import { packages } from "@/lib/packages";
+import { formatPrice, type Package } from "@/lib/packages";
 import { useEffect, useRef, useState } from "react";
 
-export default function ServicesPage({ images }: { images: { src: string; alt: string }[] }) {
+export default function ServicesPage({
+    images,
+    packages,
+}: {
+    images: { src: string; alt: string }[];
+    packages: Package[];
+}) {
 
     // the dome depends on the screen size, so it is added once that is known
     const [isMobile, setIsMobile] = useState<boolean | null>(null);
@@ -77,9 +83,9 @@ export default function ServicesPage({ images }: { images: { src: string; alt: s
             <section className="px-6 pb-20">
                 <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-6">
 
-                    {packages.map((pkg, i) => (
+                    {packages.map((pkg) => (
                         <div
-                            key={i}
+                            key={pkg._id}
                             // className={cn(
                             //     "rounded-3xl border p-6 flex flex-col justify-between transition-all duration-300",
                             //     "bg-white/50 dark:bg-neutral-900/60 backdrop-blur-xl",
@@ -104,7 +110,7 @@ export default function ServicesPage({ images }: { images: { src: string; alt: s
                                 </p>
 
                                 <p className="text-3xl font-bold mb-6">
-                                    {pkg.price}
+                                    {formatPrice(pkg)}
                                 </p>
 
                                 <ul className="space-y-2 text-sm text-muted-foreground">
@@ -136,7 +142,11 @@ export default function ServicesPage({ images }: { images: { src: string; alt: s
                 aria-label="Book a session"
                 className="px-6 pb-20 scroll-mt-4 focus:outline-none"
             >
-                <BookingForm selectedPackage={selectedPackage} onSelectPackage={setSelectedPackage} />
+                <BookingForm
+                    packages={packages}
+                    selectedPackage={selectedPackage}
+                    onSelectPackage={setSelectedPackage}
+                />
             </section>
             
         </div>

@@ -46,10 +46,23 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 
+// Nothing of the dashboard may be stored: after a logout, the Back button has to ask the
+// server again, which then answers with the login page (see proxy.ts).
+const noStoreHeaders = [
+  {
+    key: "Cache-Control",
+    value: "no-store, no-cache, must-revalidate, proxy-revalidate",
+  },
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      { source: "/author/:path*", headers: noStoreHeaders },
+      { source: "/api/admin/:path*", headers: noStoreHeaders },
+    ];
   },
 images: {
   remotePatterns: [

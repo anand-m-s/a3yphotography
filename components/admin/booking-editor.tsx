@@ -2,6 +2,7 @@
 
 import { useId, useState, type ChangeEvent, type FormEvent } from "react";
 import type { BookingInput } from "@/components/admin/use-bookings";
+import { usePackages } from "@/components/admin/use-packages";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
@@ -11,13 +12,12 @@ import {
   DETAILS_MAX,
   LOCATION_MAX,
   NAME_MAX,
-  OTHER_PACKAGE,
   PHONE_MAX,
   validateBooking,
   type BookingErrors,
   type SavedBooking,
 } from "@/lib/booking";
-import { packages } from "@/lib/packages";
+import { OTHER_PACKAGE, formatPrice } from "@/lib/packages";
 import { cn } from "@/lib/utils";
 
 const selectClass =
@@ -46,6 +46,12 @@ export function BookingEditor({
   const [saving, setSaving] = useState(false);
   const formId = useId();
 
+  const { packages } = usePackages();
+  const titles = (packages ?? []).map((pkg) => pkg.title);
+  // the package of this booking, in case it was renamed or deleted, or is still loading
+  const current = booking?.package;
+  if (current && current !== OTHER_PACKAGE && !titles.includes(current)) titles.unshift(current);
+
   const handleChange = (
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
@@ -58,7 +64,7 @@ export function BookingEditor({
     e.preventDefault();
     if (saving) return;
 
-    const found = validateBooking(form, { manual: true });
+    const found = validateBooking(form, titles, { manual: true });
     setErrors(found);
     const fields = ["name", "phone", "package", "date", "location", "details"] as const;
     const firstError = fields.find((field) => found[field]);
@@ -105,11 +111,14 @@ export function BookingEditor({
         <Field id={`${formId}-package`} label="Package" error={errors.package}>
           <select {...props("package")} className={selectClass}>
             <option value="">Choose a package</option>
-            {packages.map((pkg) => (
-              <option key={pkg.title} value={pkg.title}>
-                {pkg.title} · {pkg.duration} · {pkg.price}
-              </option>
-            ))}
+            {titles.map((title) => {
+              const pkg = packages?.find((p) => p.title === title);
+              return (
+                <option key={title} value={title}>
+                  {pkg ? `${title} · ${pkg.duration} · ${formatPrice(pkg)}` : title}
+                </option>
+              );
+            })}
             <option value={OTHER_PACKAGE}>{OTHER_PACKAGE}</option>
           </select>
         </Field>

@@ -5,14 +5,13 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { FormNotice, NoticeLink } from "@/components/legal/form-notice";
 import { Field } from "@/components/ui/form-field";
 import { useTurnstile } from "@/components/use-turnstile";
-import { packages } from "@/lib/packages";
+import { OTHER_PACKAGE, formatPrice, type Package } from "@/lib/packages";
 import { BOOKING_TERMS_READY } from "@/lib/legal";
 import { postJson } from "@/lib/post-json";
 import {
   DETAILS_MAX,
   LOCATION_MAX,
   NAME_MAX,
-  OTHER_PACKAGE,
   PHONE_MAX,
   calendarDay,
   getWhatsAppUrl,
@@ -34,9 +33,11 @@ function openWhatsApp(url: string) {
 }
 
 export function BookingForm({
+  packages,
   selectedPackage,
   onSelectPackage,
 }: {
+  packages: Package[];
   selectedPackage: string;
   onSelectPackage: (title: string) => void;
 }) {
@@ -72,7 +73,7 @@ export function BookingForm({
     e.preventDefault();
     if (saving) return;
 
-    const found = validateBooking(booking);
+    const found = validateBooking(booking, packages.map((pkg) => pkg.title));
     setErrors(found);
 
     const fields: (keyof Booking)[] = ["package", "name", "phone", "date", "location", "details"];
@@ -98,7 +99,7 @@ export function BookingForm({
     }
 
     // only now, so every booking that reaches WhatsApp is also in the dashboard
-    const url = getWhatsAppUrl(booking);
+    const url = getWhatsAppUrl(booking, packages);
     setSaved({ key, url });
     openWhatsApp(url);
   };
@@ -152,7 +153,7 @@ export function BookingForm({
             <option value="">Choose a package</option>
             {packages.map((pkg) => (
               <option key={pkg.title} value={pkg.title}>
-                {pkg.title} · {pkg.duration} · {pkg.price}
+                {pkg.title} · {pkg.duration} · {formatPrice(pkg)}
               </option>
             ))}
             <option value={OTHER_PACKAGE}>{OTHER_PACKAGE}</option>

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import { requireAdmin } from "@/lib/auth";
 import { BOOKING_STATUSES, cleanBooking, validateBooking } from "@/lib/booking";
+import { getAllPackages } from "@/lib/package-store";
 import { Booking } from "@/lib/models/Booking";
 
 const fail = (status: number, message: string) =>
@@ -30,7 +31,8 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => null);
     const booking = cleanBooking(body);
-    const problem = Object.values(validateBooking(booking, { manual: true }))[0];
+    const packages = (await getAllPackages()).map((pkg) => pkg.title); // hidden ones too
+    const problem = Object.values(validateBooking(booking, packages, { manual: true }))[0];
     if (problem) return fail(400, problem);
     if (!BOOKING_STATUSES.includes(body.status)) return fail(400, "Please choose a status.");
 

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse, after } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import { calendarDay, cleanBooking, validateBooking } from "@/lib/booking";
 import { Booking } from "@/lib/models/Booking";
+import { getPackages } from "@/lib/package-store";
 import { notifyNewBooking } from "@/lib/push";
 import { getClientIp, hitRateLimit } from "@/lib/rate-limit";
 import { verifyTurnstile } from "@/lib/turnstile";
@@ -21,8 +22,9 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => null);
 
     const booking = cleanBooking(body);
+    const packages = (await getPackages()).map((pkg) => pkg.title);
     // a day of margin on both sides: the visitor's calendar can be ahead of the server or behind
-    const errors = validateBooking(booking, {
+    const errors = validateBooking(booking, packages, {
       minDate: dayAfter(calendarDay(), -1),
       maxDate: dayAfter(calendarDay(3), 1),
     });

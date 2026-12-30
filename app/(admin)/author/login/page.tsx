@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter, } from "next/navigation";
 import { toast } from "sonner";
 
 /** The dashboard page that was asked for before the login; never another website. */
@@ -18,7 +17,6 @@ export default function AuthorLoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const router = useRouter();
 
 
   useEffect(() => {
@@ -31,7 +29,7 @@ export default function AuthorLoginPage() {
 
     if (params.get("message") === "login-required") {
       setTimeout(() => {
-        toast.error("Please login");
+        // toast.error("Please login");
       }, 50);
     }
   }, []);
@@ -52,22 +50,18 @@ export default function AuthorLoginPage() {
       const json = await res.json();
 
       if (res.ok && json.success) {
-        
-
-        // Wait for cookie to settle
-        await new Promise((resolve) => setTimeout(resolve, 100));
-
-        // FORCE real reload to solve production issue
-        window.location.href = getDestination();
+        // Replaces the login page, so the Back button does not lead back to it. Not with
+        // router.replace(): the router may remember that the dashboard led to the login
+        // while logged out, and would then stay here. A real page load forgets that.
+        window.location.replace(getDestination());
         return;
       }
 
       setError(json.message || "Login failed");
     } catch (err) {
       setError("Network error");
-    } finally {
-      setLoading(false);
     }
+    setLoading(false);
   };
 
 

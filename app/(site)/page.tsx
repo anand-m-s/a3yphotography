@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import HomePage from "./HomePage";
+import { getPackages } from "@/lib/package-store";
 import { businessJsonLd, pageMetadata } from "@/lib/seo";
 import { getFeatured, getPublicTestimonials, shuffle } from "@/lib/site-data";
 
@@ -42,9 +43,10 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  const [featured, testimonials] = await Promise.all([
+  const [featured, testimonials, packages] = await Promise.all([
     getFeatured(),
     getPublicTestimonials(),
+    getPackages(),
   ]);
 
   return (
@@ -52,7 +54,7 @@ export default async function Page() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(businessJsonLd).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(businessJsonLd(packages)).replace(/</g, "\\u003c"),
         }}
       />
       <HomePage featured={featured} testimonials={shuffle(testimonials)} />

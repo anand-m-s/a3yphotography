@@ -10,8 +10,12 @@ import {
   OWNER_NAME,
   legalDetails,
 } from "@/lib/legal";
-import { packages } from "@/lib/packages";
+import { getPackages } from "@/lib/package-store";
+import { formatPrice } from "@/lib/packages";
 import { pageMetadata } from "@/lib/seo";
+
+// rebuilt at most once an hour, and after changes in the dashboard
+export const revalidate = 3600;
 
 export const metadata: Metadata = pageMetadata({
   title: "Booking Terms | A3Y Photography",
@@ -22,8 +26,9 @@ export const metadata: Metadata = pageMetadata({
 
 const email = <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
 
-export default function BookingTermsPage() {
+export default async function BookingTermsPage() {
   if (!BOOKING_TERMS_READY) notFound();
+  const packages = await getPackages();
 
   return (
     <LegalPage
@@ -64,7 +69,7 @@ export default function BookingTermsPage() {
         <Facts
           items={packages.map((pkg) => ({
             name: pkg.title,
-            text: `${pkg.price} · ${pkg.duration} · ${pkg.features.join(", ")}`,
+            text: `${formatPrice(pkg)} · ${pkg.duration} · ${pkg.features.join(", ")}`,
           }))}
         />
         <p>
