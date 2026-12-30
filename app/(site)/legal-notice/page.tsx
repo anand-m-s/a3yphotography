@@ -19,6 +19,9 @@ export const metadata: Metadata = pageMetadata({
 const VERCEL_ADDRESS = "Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723";
 
 const email = <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
+const hostEmail = <a href="mailto:privacy@vercel.com">privacy@vercel.com</a>;
+// the law wants these words next to the name of a sole trader
+const publisher = `${OWNER_NAME}, entrepreneur individuel (EI)`;
 const phone = <a href={`tel:${CONTACT_PHONE.replace(/\s/g, "")}`}>{CONTACT_PHONE}</a>;
 const site = SITE_URL.replace("https://", "");
 
@@ -33,11 +36,11 @@ export default function LegalNoticePage() {
           <p>Le site {site} est édité par :</p>
           <Facts
             items={[
-              { name: "Nom", text: OWNER_NAME },
+              { name: "Nom", text: publisher },
               { name: "Nom commercial", text: BUSINESS_NAME },
               { name: "Forme juridique", text: legalDetails.legalForm },
               { name: "Adresse", text: legalDetails.address },
-              { name: "SIREN / SIRET", text: legalDetails.siret },
+              { name: "SIREN", text: legalDetails.siren },
               { name: "Immatriculation", text: legalDetails.register },
               { name: "TVA", text: legalDetails.vat },
               { name: "E-mail", text: email },
@@ -52,6 +55,7 @@ export default function LegalNoticePage() {
             items={[
               { name: "Société", text: `${VERCEL_ADDRESS}, États-Unis` },
               { name: "Téléphone", text: legalDetails.hostPhone },
+              { name: "E-mail", text: hostEmail },
               { name: "Site", text: <a href="https://vercel.com">vercel.com</a> },
             ]}
           />
@@ -82,11 +86,11 @@ export default function LegalNoticePage() {
         <p>The website {site} is published by:</p>
         <Facts
           items={[
-            { name: "Name", text: OWNER_NAME },
+            { name: "Name", text: publisher },
             { name: "Trading name", text: BUSINESS_NAME },
             { name: "Legal form", text: legalDetails.legalForm },
             { name: "Address", text: legalDetails.address },
-            { name: "SIREN / SIRET", text: legalDetails.siret },
+            { name: "SIREN", text: legalDetails.siren },
             { name: "Registration", text: legalDetails.register },
             { name: "VAT", text: legalDetails.vat },
             { name: "Email", text: email },
@@ -101,6 +105,7 @@ export default function LegalNoticePage() {
           items={[
             { name: "Company", text: `${VERCEL_ADDRESS}, United States` },
             { name: "Phone", text: legalDetails.hostPhone },
+            { name: "Email", text: hostEmail },
             { name: "Website", text: <a href="https://vercel.com">vercel.com</a> },
           ]}
         />

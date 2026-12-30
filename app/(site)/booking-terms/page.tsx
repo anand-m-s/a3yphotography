@@ -37,7 +37,7 @@ export default async function BookingTermsPage() {
     >
       <Section title="Who you are booking with">
         <p>
-          {BUSINESS_NAME} is run by {OWNER_NAME} in Paris. “I” and “me” on this page mean{" "}
+          {BUSINESS_NAME} is run by {OWNER_NAME}. “I” and “me” on this page mean{" "}
           {OWNER_NAME}. The business details are in the{" "}
           <Link href="/legal-notice">Legal Notice</Link>.
         </p>

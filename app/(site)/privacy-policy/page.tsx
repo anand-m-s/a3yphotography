@@ -31,7 +31,7 @@ export default function PrivacyPolicyPage() {
     >
       <Section title="Who is responsible">
         <p>
-          {OWNER_NAME}, who runs {BUSINESS_NAME} in Paris, France, decides how your data is used
+          {OWNER_NAME}, who runs {BUSINESS_NAME} in France, decides how your data is used
           (the “data controller”). “I” and “me” on this page mean {OWNER_NAME}.
         </p>
         <p>
@@ -173,7 +173,8 @@ export default function PrivacyPolicyPage() {
 
       <Section title="Data outside the European Union">
         <p>
-          Some of these companies are in the United States or process data there. Vercel, MongoDB and
+          Your data also leaves the European Union. Some of these companies are in the United States
+          or process data there. Vercel, MongoDB and
           Cloudinary state that they take part in the EU-U.S. Data Privacy Framework, which the
           European Commission recognises as adequate protection.
         </p>
