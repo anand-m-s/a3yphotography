@@ -1,4 +1,4 @@
-// Shows notifications about new bookings. It is only installed when an admin turns
+// Shows notifications about bookings and reviews. It is only installed when an admin turns
 // notifications on, only covers /author, and does not cache or intercept anything.
 
 self.addEventListener("install", () => self.skipWaiting());

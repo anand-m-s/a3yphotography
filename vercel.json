@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "app/api/cron/booking-reminders/route.ts": {
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+    }
+  },
+  "schedules": {
+    "booking-reminders": {
+      "schedule": "0 18 * * *",
+      "timezone": "Europe/Paris",
+      "function": "api/cron/booking-reminders"
+    }
+  }
+}

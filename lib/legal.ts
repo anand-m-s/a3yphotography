@@ -1,7 +1,7 @@
 // The business details used on the legal pages.
 
 /** Change this whenever the text of a legal page changes. */
-export const LAST_UPDATED = "29 December 2026";
+export const LAST_UPDATED = "30 December 2026";
 
 export const BUSINESS_NAME = "A3Y Photography";
 export const OWNER_NAME = "Abhishek Das";

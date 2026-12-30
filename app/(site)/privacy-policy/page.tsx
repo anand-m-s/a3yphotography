@@ -57,8 +57,9 @@ export default function PrivacyPolicyPage() {
             send it.
           </li>
           <li>
-            My own devices may show a notification with your name, package and date. It never
-            contains your phone number, location or personal message.
+            My own devices may show a notification with your name, package and date. The day before
+            a confirmed session, a reminder also shows its location. Notifications never contain
+            your phone number or personal message.
           </li>
           <li>
             If we arrange a session by phone, WhatsApp or email instead, I may add the same details
@@ -79,6 +80,9 @@ export default function PrivacyPolicyPage() {
           <li>
             Your browser sends the photo directly to Cloudinary, where it is made smaller and stored.
             Your name and review are saved in my database.
+          </li>
+          <li>
+            My own devices may show a notification with your name and the start of your review.
           </li>
           <li>
             I read each review sent through the form before it is published. The website does not
@@ -157,7 +161,7 @@ export default function PrivacyPolicyPage() {
             },
             {
               name: "Notification services",
-              text: "Google, Apple, Mozilla or Microsoft deliver booking notifications to my devices, depending on the browser I use. The content is encrypted, so they cannot read it. An undelivered notification is kept for up to 7 days.",
+              text: "Google, Apple, Mozilla or Microsoft deliver notifications about bookings and reviews to my devices, depending on the browser I use. The content is encrypted, so they cannot read it. An undelivered notification is kept for up to 7 days.",
             },
             {
               name: "Google",

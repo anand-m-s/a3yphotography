@@ -29,7 +29,7 @@ const isAppleMobile = () =>
   /iPhone|iPad/.test(navigator.userAgent) ||
   (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
-/** Notifications about new bookings: on or off for this device, and a list of all devices. */
+/** Notifications about bookings and reviews: on or off for this device, and a list of all devices. */
 export function NotificationSettings() {
   const [publicKey, setPublicKey] = useState<string | null>(null);
   const [devices, setDevices] = useState<Device[] | null>(null); // null while loading
@@ -110,9 +110,9 @@ export function NotificationSettings() {
     toast.success("Test notification sent");
   });
 
-  let status = "Get a message on this device when someone requests a booking.";
+  let status = "Get a message on this device for new enquiries and reviews, and the day before a shoot.";
   if (!publicKey) status = "Not set up yet: the server has no VAPID keys.";
-  else if (enabled) status = "On for this device. You get a message for every new enquiry.";
+  else if (enabled) status = "On for this device: new enquiries, new reviews, and a reminder the day before a shoot.";
   else if (!isPushSupported()) {
     status = isAppleMobile()
       ? "On iPhone and iPad (iOS 16.4 or later): open this page in Safari, tap Share, then Add to Home Screen. Open the new A3Y Admin app and turn notifications on there."

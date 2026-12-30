@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { toast } from "sonner";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { adminFetch } from "@/lib/admin-fetch";
+import { cn } from "@/lib/utils";
 
 type TestimonialDoc = {
     _id: string;
@@ -20,6 +21,18 @@ export default function TestimonialsAdminPage() {
     const [items, setItems] = useState<TestimonialDoc[]>([]);
     const [loading, setLoading] = useState(true);
     const confirm = useConfirm();
+
+    // a notification opens /author/testimonials?review=<id>
+    const [selectedId, setSelectedId] = useState("");
+    const selectedRef = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        setSelectedId(new URLSearchParams(window.location.search).get("review") ?? "");
+    }, []);
+    useEffect(() => {
+        if (loading || !selectedId) return;
+        selectedRef.current?.focus({ preventScroll: true });
+        selectedRef.current?.scrollIntoView({ block: "center" });
+    }, [loading, selectedId]);
 
     useEffect(() => {
         let mounted = true;
@@ -104,6 +117,12 @@ export default function TestimonialsAdminPage() {
                 </p>
             )}
 
+            {!loading && selectedId && !items.some((t) => t._id === selectedId) && (
+                <p role="status" className="mb-4 text-sm text-muted-foreground">
+                    The review you opened no longer exists.
+                </p>
+            )}
+
             {loading ? (
                 <div className="space-y-3">
                     {Array.from({ length: 6 }).map((_, i) => (
@@ -122,7 +141,15 @@ export default function TestimonialsAdminPage() {
             ) : (
                 <div className="grid gap-3">
                     {sorted.map((t) => (
-                        <div key={t._id} className="flex items-start gap-4 p-4 rounded-md border border-border bg-background">
+                        <div
+                            key={t._id}
+                            ref={t._id === selectedId ? selectedRef : undefined}
+                            tabIndex={t._id === selectedId ? -1 : undefined}
+                            className={cn(
+                                "flex items-start gap-4 p-4 rounded-md border border-border bg-background outline-none",
+                                t._id === selectedId && "ring-2 ring-ring"
+                            )}
+                        >
                             <div className="w-14 h-14 rounded overflow-hidden bg-neutral-100 shrink-0">
                                 {t.src ? (
                                     <Image src={t.src} alt={t.name} width={56} height={56} className="object-cover" />

@@ -1,8 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import { Testimonial, isDuplicateQuote } from "@/lib/models/Testimonial";
 import { verifyTestimonialTicket } from "@/lib/auth";
 import { getUploadedTestimonialUrl } from "@/lib/cloudinary";
+import { notifyNewTestimonial } from "@/lib/push";
 import { getPublicTestimonials } from "@/lib/site-data";
 
 const fail = (status: number, message: string) =>
@@ -36,6 +37,8 @@ export async function POST(req: NextRequest) {
       src,
       status: "pending",
     });
+    // once the visitor has the answer, so notifications can never delay or break a review
+    after(() => notifyNewTestimonial(review.id));
 
     return NextResponse.json({ success: true }, { status: 201 });
   } catch (error: any) {

@@ -18,7 +18,7 @@ export function useModalFocus(ref: RefObject<HTMLElement | null>, open: boolean)
       if (e.key !== "Tab") return;
 
       const items = [...box.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-        (el) => el.getClientRects().length > 0 // skips hidden ones
+        (el) => el.tabIndex >= 0 && el.getClientRects().length > 0 // skips hidden ones
       );
       const first = items[0];
       const last = items[items.length - 1];
