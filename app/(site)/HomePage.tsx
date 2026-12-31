@@ -136,7 +136,8 @@ export default function HomePage({
   return (
     <div className="min-h-dvh ">
       {/* Hero Section */}
-      <section className="relative min-h-dvh overflow-hidden flex items-center justify-center">
+      {/* svh, not dvh: dvh changes when a phone's address bar hides or returns, and the hero would jump */}
+      <section className="relative min-h-svh overflow-hidden flex items-center justify-center">
         {/* fills the hero; on phones held upright, globals.css moves it so that the swan shows
             below the buttons */}
         <div className="hero-photo absolute inset-0">
@@ -255,10 +256,11 @@ export default function HomePage({
         </div>
         <button
           type="button"
-          onClick={() => {
+          onClick={(e) => {
             const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
             window.scrollTo({
-              top: window.innerHeight,
+              // the end of the hero; the screen is higher than that while the address bar is hidden
+              top: e.currentTarget.closest("section")?.offsetHeight,
               behavior: calm ? "auto" : "smooth",
             });
           }}
