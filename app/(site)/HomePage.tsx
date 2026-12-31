@@ -27,6 +27,9 @@ type FeaturedCategory = {
   imageUrl: string
 }
 
+// on phones held upright the photo is drawn about 1.5 times as wide as the screen is high
+const HERO_SIZES = "(max-width: 767px) and (orientation: portrait) 150vh, 100vw";
+
 export default function HomePage({
   featured,
   testimonials,
@@ -138,14 +141,30 @@ export default function HomePage({
    
 
 
-        <Image
-          src="/gallery/Aby/_MG_8432.webp"
-          alt="White swan on dark blue water, photographed by Abhishek Das"
-          fill
-          priority
-          // className="object-cover absolute inset-0 bg-center bg-cover bg-black animate-heroImage"
-          className="absolute inset-0 bg-center bg-cover bg-black animate-heroImage object-cover"
-        />
+        {/* fills the hero; on phones held upright, globals.css moves it so that the swan shows
+            below the buttons */}
+        <div className="hero-photo absolute inset-0">
+          <Image
+            src="/gallery/Aby/_MG_8432.webp"
+            alt="White swan on dark blue water, photographed by Abhishek Das"
+            fill
+            priority
+            sizes={HERO_SIZES}
+            // className="object-cover absolute inset-0 bg-center bg-cover bg-black animate-heroImage"
+            className="absolute inset-0 bg-center bg-cover bg-black animate-heroImage object-cover"
+          />
+          {/* phones only: the same file upside down, so the water goes on above the photo */}
+          <div aria-hidden="true" className="hero-photo-mirror hidden">
+            <Image
+              src="/gallery/Aby/_MG_8432.webp"
+              alt=""
+              fill
+              loading="eager"
+              sizes={HERO_SIZES}
+              className="animate-heroImage object-cover"
+            />
+          </div>
+        </div>
 
 
         {/* GRADIENT OVERLAY */}
@@ -156,6 +175,7 @@ export default function HomePage({
                     absolute inset-0
                     bg-gradient-to-b
                     from-black/30 via-black/35 to-black/70
+                    max-md:portrait:from-black/45 max-md:portrait:via-black/50 max-md:portrait:to-black/20
                     pointer-events-none
                   "
         />

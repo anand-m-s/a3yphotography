@@ -204,6 +204,29 @@ html {
   animation: heroImageFade 0.6s ease-out forwards;
 }
 
+/* Hero on phones held upright. A slice of the wide photo would miss the swan, so the photo is
+   placed by the swan instead: --swan is its width, and it sits at the right, just below the
+   buttons (they end 158px below the middle of the hero). In the photo, the swan is 284 of
+   1920px wide, its right edge is at 1602px and its top at 520 of 1280px. */
+@media (width < 48rem) and (orientation: portrait) {
+  .hero-photo {
+    --swan: max(41vw, 20vh);
+    inset: auto;
+    top: calc(50% + 172px - 1.831 * var(--swan));
+    left: calc(98vw - 5.641 * var(--swan));
+    width: calc(6.761 * var(--swan));
+    aspect-ratio: 3 / 2;
+  }
+
+  .hero-photo-mirror {
+    display: block;
+    position: absolute;
+    inset: auto 0 calc(100% - 1px);
+    height: 100%;
+    transform: scaleY(-1);
+  }
+}
+
 /* skelton on gallery page  */
 
 @keyframes shimmer {
