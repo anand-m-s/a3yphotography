@@ -3,17 +3,19 @@
 import { Instagram, Mail } from "lucide-react"
 import Link from "next/link"
 import { WHATSAPP_NUMBER } from "@/lib/booking"
+import { SplashCursorArea } from "@/components/splash-cursor-area"
 
 export default function ContactPage() {
   return (
     <div
       className="
-        min-h-screen pt-24 pb-16 
+        relative isolate overflow-clip min-h-screen pt-24 pb-16 
         bg-gradient-to-b from-background via-background/50 to-background
         dark:bg-gradient-to-b dark:from-black dark:via-neutral-900 dark:to-black
       "
     >
-      <div className="container mx-auto px-6">
+      <SplashCursorArea behindText />
+      <div className="relative z-10 container mx-auto px-6">
         {/* Header */}
         <div className="text-center mb-16 animate-fadeIn">
           <h1 className="font-serif text-4xl md:text-6xl mb-6">Get in Touch</h1>

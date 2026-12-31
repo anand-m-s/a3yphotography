@@ -434,7 +434,7 @@ export default function HomePage({
           className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_25%,rgba(0,0,0,0.55)_100%)] pointer-events-none"
         />
 
-        <SplashCursorArea theme="dark" />
+        <SplashCursorArea theme="dark" allowTouch />
 
         <div className="relative z-10 container mx-auto px-6">
           <div className="max-w-3xl mx-auto text-center">

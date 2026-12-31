@@ -130,7 +130,7 @@ export function BookingForm({
       onSubmit={handleSubmit}
       onFocusCapture={start}
       noValidate
-      className="rounded-3xl border border-border bg-white/60 dark:bg-neutral-900/70 backdrop-blur-sm p-6 md:p-8 shadow-lg max-w-xl mx-auto transition-colors"
+      className="rounded-3xl border border-border bg-white dark:bg-neutral-900 p-6 md:p-8 shadow-lg max-w-xl mx-auto transition-colors"
     >
       <div className="mb-6">
         <h2 className="text-2xl font-serif font-semibold leading-tight text-black dark:text-white">

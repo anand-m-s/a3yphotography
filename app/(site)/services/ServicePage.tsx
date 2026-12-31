@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 import DomeGallery from "@/components/DomeGallery";
 import { BookingForm } from "@/components/booking-form";
+import { SplashCursorArea } from "@/components/splash-cursor-area";
 import { formatPrice, type Package } from "@/lib/packages";
 import { useEffect, useRef, useState } from "react";
 
@@ -134,19 +135,24 @@ export default function ServicesPage({
                 </div>
             </section>
 
-            {/* BOOKING FORM */}
+            {/* BOOKING FORM: reaches up into the empty space below the cards (-mt-20 pt-20), so
+                the effect also shows above the form. The scroll margin makes up for it. */}
             <section
                 id="booking"
                 ref={bookingRef}
                 tabIndex={-1}
                 aria-label="Book a session"
-                className="px-6 pb-20 scroll-mt-4 focus:outline-none"
+                className="relative isolate overflow-clip -mt-20 pt-20 px-6 pb-20 -scroll-mt-16 focus:outline-none"
             >
-                <BookingForm
-                    packages={packages}
-                    selectedPackage={selectedPackage}
-                    onSelectPackage={setSelectedPackage}
-                />
+                {/* no click splash here: it would burst out from behind the form's buttons */}
+                <SplashCursorArea clickSplash={false} />
+                <div className="relative z-10">
+                    <BookingForm
+                        packages={packages}
+                        selectedPackage={selectedPackage}
+                        onSelectPackage={setSelectedPackage}
+                    />
+                </div>
             </section>
             
         </div>
