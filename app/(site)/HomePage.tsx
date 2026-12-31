@@ -137,10 +137,6 @@ export default function HomePage({
     <div className="min-h-dvh ">
       {/* Hero Section */}
       <section className="relative min-h-dvh overflow-hidden flex items-center justify-center">
-
-   
-
-
         {/* fills the hero; on phones held upright, globals.css moves it so that the swan shows
             below the buttons */}
         <div className="hero-photo absolute inset-0">
@@ -149,12 +145,13 @@ export default function HomePage({
             alt="White swan on dark blue water, photographed by Abhishek Das"
             fill
             priority
+            loading="eager"
             sizes={HERO_SIZES}
             // className="object-cover absolute inset-0 bg-center bg-cover bg-black animate-heroImage"
             className="absolute inset-0 bg-center bg-cover bg-black animate-heroImage object-cover"
           />
           {/* phones only: the same file upside down, so the water goes on above the photo */}
-          <div aria-hidden="true" className="hero-photo-mirror hidden">
+          <div aria-hidden="true" className="hero-photo-mirror hidden relative">
             <Image
               src="/gallery/Aby/_MG_8432.webp"
               alt=""
@@ -214,7 +211,7 @@ export default function HomePage({
             Paris based photographer specializing in authentic storytelling through the lens
           </p>
 
-          <Button asChild size="lg">
+          {/* <Button asChild size="lg">
             <Link href="/gallery"
               className="tracking-widest uppercase text-sm font-light"
             >Explore Gallery</Link>
@@ -224,7 +221,37 @@ export default function HomePage({
             <Link href="/services#booking"
               className="tracking-widest uppercase text-sm font-light mt-5"
             >Book a Session</Link>
-          </Button>
+          </Button> */}
+
+          <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Button
+              asChild
+              size="lg"
+              className="rounded-sm bg-white text-neutral-950 hover:bg-white/90 shadow-lg transition-all duration-300"
+            >
+              <Link
+                href="/gallery"
+                className="tracking-widest uppercase text-sm font-light"
+              >
+                Explore Gallery
+              </Link>
+            </Button>
+
+            <Button
+              asChild
+              variant="outline"
+              size="lg"
+              className="rounded-sm border-white/60 bg-white/10 text-white backdrop-blur-sm hover:bg-white hover:text-neutral-950 hover:border-white dark:border-white/60 dark:bg-white/10 dark:text-white dark:hover:bg-white dark:hover:text-neutral-950 dark:hover:border-white shadow-lg transition-all duration-300"
+            >
+              <Link
+                href="/services#booking"
+                className="tracking-widest uppercase text-sm font-light"
+              >
+                Book a Session
+              </Link>
+            </Button>
+          </div>
+
         </div>
         <button
           type="button"
