@@ -104,13 +104,13 @@ export default function HomePage({
         {/* <div
           className="absolute inset-0 bg-center bg-cover bg-black animate-heroImage"
           style={{
-            backgroundImage: `url('/gallery/Aby/_MG_8432.jpg')`,
+            backgroundImage: `url('/gallery/Aby/_MG_8432.webp')`,
           }}
         /> */}
 
 
         <Image
-          src="/gallery/Aby/_MG_8432.jpg"
+          src="/gallery/Aby/_MG_8432.webp"
           alt="White swan on dark blue water, photographed by Abhishek Das"
           fill
           priority

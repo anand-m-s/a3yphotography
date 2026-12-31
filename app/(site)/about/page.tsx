@@ -34,7 +34,7 @@ export default function AboutPage() {
             }
           >
             <Image
-              src={"/gallery/Aby/_O1A2808bw.jpg"}
+              src={"/gallery/Aby/_O1A2808bw.webp"}
               alt="Abhishek Das, photographer in Paris"
               height={720}
               width={1400}
@@ -58,7 +58,7 @@ export default function AboutPage() {
           {/* Image */}
           <TiltedFrame className="hidden md:block w-full max-w-md lg:max-w-sm xl:max-w-md mx-auto mb-20 lg:mb-0 self-center">
             <Image
-              src="/gallery/Aby/_O1A2808bw.jpg"
+              src="/gallery/Aby/_O1A2808bw.webp"
               alt="Abhishek Das, photographer in Paris"
               width={3648}
               height={5472}
