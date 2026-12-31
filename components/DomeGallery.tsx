@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useCallback } from 'react';
 import { useGesture } from '@use-gesture/react';
 import './DomeGallery.css';
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 
 type ImageItem = string | { src: string; alt?: string };
 
@@ -433,9 +433,39 @@ export default function DomeGallery({
     }
   );
 
+  // The photo in the size it is opened at. Loading starts when a tile is hovered or touched, so
+  // it is usually ready on the click. The original would be several thousand pixels wide.
+  const openedImagesRef = useRef(new Map<string, HTMLImageElement>());
+  const loadOpenedImage = (el: HTMLElement) => {
+    const src = el.parentElement?.dataset.src;
+    if (!src) return null;
+
+    const loaded = openedImagesRef.current.get(src);
+    if (loaded) return loaded;
+
+    // the photo covers the opened box, so a wide photo has to be wider than the box
+    const tile = el.querySelector('img');
+    const ratio = tile?.naturalWidth ? tile.naturalWidth / tile.naturalHeight : 1.5;
+    const { props } = getImageProps({
+      src,
+      alt: '',
+      fill: true,
+      sizes: `max(${openedImageWidth}, calc(${openedImageHeight} * ${ratio.toFixed(3)}))`
+    });
+
+    const img = document.createElement('img');
+    img.onerror = () => openedImagesRef.current.delete(src); // try again next time
+    img.sizes = props.sizes ?? '';
+    img.srcset = props.srcSet ?? '';
+    img.src = props.src;
+    openedImagesRef.current.set(src, img);
+    return img;
+  };
+
   const openItemFromElement = (el: HTMLElement) => {
     if (openingRef.current) return;
     openingRef.current = true;
+    stopInertia(); // the dome must not keep turning behind the opened photo
     openStartedAtRef.current = performance.now();
     lockScroll();
 
@@ -500,11 +530,20 @@ export default function DomeGallery({
     overlay.style.transformOrigin = 'top left';
     overlay.style.transition = `transform ${enlargeTransitionMs}ms ease, opacity ${enlargeTransitionMs}ms ease`;
 
-    const rawSrc = parent.dataset.src || (el.querySelector('img') as HTMLImageElement)?.src || '';
-    const img = document.createElement('img');
-    img.src = rawSrc;
-    overlay.appendChild(img);
+    // start with the picture the tile already shows, and swap in the sharp one once it is decoded
+    const preview = document.createElement('img');
+    preview.decoding = 'sync';
+    preview.src = el.querySelector('img')?.currentSrc || parent.dataset.src || '';
+    overlay.appendChild(preview);
     viewerRef.current!.appendChild(overlay);
+
+    const sharp = loadOpenedImage(el);
+    sharp?.decode().then(
+      () => {
+        if (overlay.isConnected) preview.replaceWith(sharp);
+      },
+      () => {} // the preview stays
+    );
 
     const tx0 = tileR.left - frameR.left;
     const ty0 = tileR.top - frameR.top;
@@ -557,6 +596,10 @@ export default function DomeGallery({
       };
       overlay.addEventListener('transitionend', onFirstEnd);
     }
+  };
+
+  const onTileIntent = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!draggingRef.current) loadOpenedImage(e.currentTarget);
   };
 
   const onTileClick = useCallback(
@@ -649,9 +692,9 @@ export default function DomeGallery({
 
       const originalImg = overlay.querySelector('img');
       if (originalImg) {
-        const img = originalImg.cloneNode() as HTMLImageElement;
-        img.style.cssText = 'width: 100%; height: 100%; object-fit: cover;';
-        animatingOverlay.appendChild(img);
+        // moved, not copied: a copy would have to load again
+        originalImg.style.cssText = 'width: 100%; height: 100%; object-fit: cover;';
+        animatingOverlay.appendChild(originalImg);
       }
 
       overlay.remove();
@@ -788,6 +831,8 @@ export default function DomeGallery({
               >
                 <div
                   className="item__image"
+                  onPointerEnter={onTileIntent}
+                  onPointerDown={onTileIntent}
                   onClick={onTileClick}
                   onPointerUp={onTilePointerUp}
                 >
