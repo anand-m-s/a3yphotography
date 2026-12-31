@@ -123,7 +123,7 @@ export function TestimonialForm() {
     <form
       onSubmit={handleSubmit}
       onFocusCapture={start}
-      className="rounded-3xl border border-border bg-white/60 dark:bg-neutral-900/70 backdrop-blur-sm p-6 md:p-8 shadow-lg max-w-xl mx-auto transition-colors"
+      className="rounded-3xl border border-border bg-white dark:bg-neutral-900 p-6 md:p-8 shadow-lg max-w-xl mx-auto transition-colors"
     >
       {/* header */}
       <div className="flex items-center justify-between gap-4 mb-6">

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { ContainerScroll, TiltedFrame } from "@/components/ui/container-scroll-animation"
 import { Metadata } from "next"
 import { pageMetadata } from "@/lib/seo"
+import { SplashCursorArea } from "@/components/splash-cursor-area"
 
 export const metadata: Metadata = pageMetadata({
   title: "About Abhishek Das, Paris Photographer | A3Y Photography",
@@ -14,8 +15,9 @@ export const metadata: Metadata = pageMetadata({
 
 export default function AboutPage() {
   return (
-    <div className="min-h-dvh pt-24 pb-16">
-      <div className="container mx-auto px-6">
+    <div className="relative isolate overflow-clip min-h-dvh pt-24 pb-16">
+      <SplashCursorArea behindText />
+      <div className="relative z-10 container mx-auto px-6">
 
 
         <div className="flex flex-col overflow-hidden md:hidden">

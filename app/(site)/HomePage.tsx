@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { AnimatedTestimonials } from "@/components/ui/animated-testimonials"
 import { TypewriterEffect } from "@/components/ui/typewriter-effect";
 import { TestimonialForm } from "@/components/testimonial-form"
+import { SplashCursorArea } from "@/components/splash-cursor-area"
 import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils";
 import { GOOGLE_PROFILE_URL } from "@/lib/links";
@@ -240,51 +241,56 @@ export default function HomePage({
 
 
       {/* Introduction Section */}
-      <section className="py-16 md:py-24 shadow-2xl">
-        <div className="container mx-auto px-6">
-          <div className="max-w-4xl mx-auto">
+      {/* The effect is held by the inner div: on the section itself, "relative" would lift the
+          shadow above the next section */}
+      <section className="shadow-2xl">
+        <div className="relative isolate overflow-clip py-16 md:py-24">
+          <SplashCursorArea behindText />
+          <div className="relative z-10 container mx-auto px-6">
+            <div className="max-w-4xl mx-auto">
 
-            {/* <h2
-              className="font-serif text-3xl md:text-5xl mb-8 text-balance">
-              Hello, I&apos;m Abhishek Das
-            </h2> */}
-            <div
-              className="mb-8"
-            >
-              <h2 className="sr-only">Hello, I&apos;m Abhishek Das</h2>
-              <TypewriterEffect
-                words={words}
-                onComplete={() => setShowIntro(true)}
-                speed={0.04}
-              />
-            </div>
-
-            <div className="space-y-6 text-lg leading-relaxed text-muted-foreground min-h-[120px]">
+              {/* <h2
+                className="font-serif text-3xl md:text-5xl mb-8 text-balance">
+                Hello, I&apos;m Abhishek Das
+              </h2> */}
               <div
-                className={cn(
-                  "transition-opacity duration-300",
-                  showIntro ? "opacity-100" : "opacity-0"
-                )}
+                className="mb-8"
               >
+                <h2 className="sr-only">Hello, I&apos;m Abhishek Das</h2>
                 <TypewriterEffect
-                  words={intro}
-                  speed={0.023}
-                  className="text-xl md:text-xl font-normal"
+                  words={words}
+                  onComplete={() => setShowIntro(true)}
+                  speed={0.04}
                 />
               </div>
 
-              <section aria-label="Introduction">
-                <p className="sr-only">
-                  I'm a photographer based in Paris. I capture people and moments as they truly are, natural, warm, and full of life. Every photograph I create is meant to feel real, honest, and unforgettable.
-                </p>
-              </section>
+              <div className="space-y-6 text-lg leading-relaxed text-muted-foreground min-h-[120px]">
+                <div
+                  className={cn(
+                    "transition-opacity duration-300",
+                    showIntro ? "opacity-100" : "opacity-0"
+                  )}
+                >
+                  <TypewriterEffect
+                    words={intro}
+                    speed={0.023}
+                    className="text-xl md:text-xl font-normal"
+                  />
+                </div>
+
+                <section aria-label="Introduction">
+                  <p className="sr-only">
+                    I'm a photographer based in Paris. I capture people and moments as they truly are, natural, warm, and full of life. Every photograph I create is meant to feel real, honest, and unforgettable.
+                  </p>
+                </section>
 
 
-            </div>
-            <div className="mt-12 text-center">
-              <Button asChild variant="outline" size="lg">
-                <Link href="/about">Learn More About Me</Link>
-              </Button>
+              </div>
+              <div className="mt-12 text-center">
+                <Button asChild variant="outline" size="lg">
+                  <Link href="/about">Learn More About Me</Link>
+                </Button>
+              </div>
             </div>
           </div>
         </div>
@@ -386,8 +392,10 @@ export default function HomePage({
       </section>
 
 
-      <section className="py-24 md:py-24 bg-muted/45 rounded-4xl">
-        <div className="container mx-auto px-3">
+      <section className="relative isolate overflow-clip py-24 md:py-24 bg-muted/45 rounded-4xl">
+        {/* no click splash here: it would burst out from behind the form's buttons */}
+        <SplashCursorArea clickSplash={false} />
+        <div className="relative z-10 container mx-auto px-3">
           <div className="w-full">
             <TestimonialForm />
           </div>
@@ -398,7 +406,7 @@ export default function HomePage({
 
 
 
-      <section className="relative overflow-hidden py-28 md:py-40 bg-neutral-950 text-white">
+      <section className="relative isolate overflow-clip py-28 md:py-40 bg-neutral-950 text-white">
         {ctaImages.map((img, i) => (
           <Image
             key={`${img.src}-${i}`}
@@ -425,6 +433,8 @@ export default function HomePage({
           aria-hidden="true"
           className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_25%,rgba(0,0,0,0.55)_100%)] pointer-events-none"
         />
+
+        <SplashCursorArea theme="dark" />
 
         <div className="relative z-10 container mx-auto px-6">
           <div className="max-w-3xl mx-auto text-center">
