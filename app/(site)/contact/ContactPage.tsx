@@ -1,6 +1,6 @@
 "use client"
 
-import { Instagram, Mail } from "lucide-react"
+import { Instagram } from "lucide-react"
 import Link from "next/link"
 import { WHATSAPP_NUMBER } from "@/lib/booking"
 import { SplashCursorArea } from "@/components/splash-cursor-area"
@@ -35,7 +35,6 @@ export default function ContactPage() {
                 Feel free to check out my work and message me anytime.
               </p>
 
-              {/* Email */}
               {/* Email */}
               <div className="space-y-6 mb-12">
                 <div className="flex items-start gap-4 group">

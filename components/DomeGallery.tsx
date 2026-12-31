@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useCallback } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from 'react';
 import { useGesture } from '@use-gesture/react';
 import './DomeGallery.css';
 import Image, { getImageProps } from "next/image";
@@ -6,7 +6,7 @@ import Image, { getImageProps } from "next/image";
 type ImageItem = string | { src: string; alt?: string };
 
 type DomeGalleryProps = {
-  images?: ImageItem[];
+  images: ImageItem[];
   fit?: number;
   fitBasis?: 'auto' | 'min' | 'max' | 'width' | 'height';
   minRadius?: number;
@@ -33,37 +33,6 @@ type ItemDef = {
   sizeX: number;
   sizeY: number;
 };
-
-const DEFAULT_IMAGES: ImageItem[] = [
-  {
-    src: 'https://images.unsplash.com/photo-1755331039789-7e5680e26e8f?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-    alt: 'Abstract art'
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1755569309049-98410b94f66d?q=80&w=772&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-    alt: 'Modern sculpture'
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1755497595318-7e5e3523854f?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-    alt: 'Digital artwork'
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1755353985163-c2a0fe5ac3d8?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-    alt: 'Contemporary art'
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1745965976680-d00be7dc0377?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-    alt: 'Geometric pattern'
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1752588975228-21f44630bb3c?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-    alt: 'Textured surface'
-  },
-  {
-    src: 'https://pbs.twimg.com/media/Gyla7NnXMAAXSo_?format=jpg&name=large',
-    alt: 'Social media image'
-  }
-];
 
 const DEFAULTS = {
   maxVerticalRotationDeg: 5,
@@ -140,8 +109,8 @@ function computeItemBaseRotation(offsetX: number, offsetY: number, sizeX: number
   return { rotateX, rotateY };
 }
 
-export default function DomeGallery({
-  images = DEFAULT_IMAGES,
+function DomeGallery({
+  images,
   fit = 0.5,
   fitBasis = 'auto',
   minRadius = 600,
@@ -209,7 +178,8 @@ export default function DomeGallery({
 
   const lockedRadiusRef = useRef<number | null>(null);
 
-  useEffect(() => {
+  // a layout effect, so the dome has its real size before it is first painted
+  useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
     const ro = new ResizeObserver(entries => {
@@ -250,6 +220,10 @@ export default function DomeGallery({
       root.style.setProperty('--enlarge-radius', openedImageBorderRadius);
       root.style.setProperty('--image-filter', grayscale ? 'grayscale(1)' : 'none');
       applyTransform(rotationRef.current.x, rotationRef.current.y);
+      if (!root.dataset.sized) {
+        void root.offsetWidth; // apply the first size without the transition of the tiles
+        root.dataset.sized = 'true';
+      }
 
       const enlargedOverlay = viewerRef.current?.querySelector('.enlarge') as HTMLElement;
       if (enlargedOverlay && frameRef.current && mainRef.current) {
@@ -312,10 +286,6 @@ export default function DomeGallery({
 
       let frames = 0;
       const d = clamp(dragDampening ?? 0.6, 0, 1);
-      // const frictionMul = 0.94 + 0.055 * d;
-      // const stopThreshold = 0.015 - 0.01 * d;
-      // const maxFrames = Math.round(90 + 270 * d);
-
       // smoother curve
       const frictionMul = 0.96 + 0.03 * d;   // was ~0.94–0.995
       const stopThreshold = 0.01;            // smaller = longer smooth stop
@@ -377,12 +347,6 @@ export default function DomeGallery({
           draggingRef.current = false;
           return;
         }
-        // CHANGE 3: Only prevent default scroll for confirmed horizontal gestures
-        // if (gestureTypeRef.current === 'horizontal') {
-        //   event.preventDefault();
-        // }
-
-
         if (!movedRef.current) {
           const dist2 = dxTotal * dxTotal + dyTotal * dyTotal;
           if (dist2 > 16) movedRef.current = true;
@@ -403,7 +367,7 @@ export default function DomeGallery({
         if (last) {
           draggingRef.current = false;
 
-          let [vMagX, vMagY] = velocity;
+          const [vMagX, vMagY] = velocity;
           const [dirX, dirY] = direction;
           let vx = vMagX * dirX;
           let vy = vMagY * dirY;
@@ -773,7 +737,10 @@ export default function DomeGallery({
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    let raf: number;
+    const root = rootRef.current;
+    if (!root) return;
+
+    let raf = 0;
 
     const autoRotate = () => {
       if (!draggingRef.current && !focusedElRef.current) {
@@ -784,9 +751,17 @@ export default function DomeGallery({
       raf = requestAnimationFrame(autoRotate);
     };
 
-    raf = requestAnimationFrame(autoRotate);
+    // turns only while it is on screen
+    const observer = new IntersectionObserver(entries => {
+      cancelAnimationFrame(raf);
+      if (entries[entries.length - 1].isIntersecting) raf = requestAnimationFrame(autoRotate);
+    });
+    observer.observe(root);
 
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
   return (
@@ -836,7 +811,6 @@ export default function DomeGallery({
                   onClick={onTileClick}
                   onPointerUp={onTilePointerUp}
                 >
-                  {/* <img src={it.src} draggable={false} alt={it.alt} /> */}
                   <Image
                     src={it.src}
                     alt={it.alt}
@@ -864,3 +838,6 @@ export default function DomeGallery({
     </div>
   );
 }
+
+// around 80 tiles: only rendered again when its own props change
+export default memo(DomeGallery);

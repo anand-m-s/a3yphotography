@@ -1,16 +1,3 @@
-// "use client";
-
-// import GalleryPage from "../page"; // reuse your main component
-// import { useParams } from "next/navigation";
-
-// export default function CategoryGalleryWrapper() {
-//   const params = useParams();
-//   const slug = params.slug as string;
-
-//   return <GalleryPage initialSlug={slug} />;
-// }
-
-
 import type { Metadata } from "next";
 import GalleryPage from "../GalleryPage";
 import { getGalleryData } from "@/lib/gallery";

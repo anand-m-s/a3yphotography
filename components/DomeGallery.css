@@ -84,6 +84,11 @@
     translateZ(var(--radius));
 }
 
+/* until the first size is known, see the ResizeObserver */
+.sphere-root:not([data-sized]) .item {
+  transition: none;
+}
+
 .item__image {
   position: absolute;
   display: block;

@@ -19,6 +19,7 @@ export default function SiteError({ error, retry }: { error: unknown; retry: () 
       </Button>
       <Button asChild variant="outline" size="lg">
         {/* a full reload, so nothing is left of the error */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a href="/">Back to Home</a>
       </Button>
     </PageMessage>

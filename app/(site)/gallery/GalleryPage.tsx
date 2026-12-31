@@ -92,7 +92,6 @@ export default function GalleryPage({
         {/* Photo Grid */}
         <div
           data-cursor="gallery"
-          // className="columns-1 sm:columns-2 lg:columns-3 gap-4 space-y-4">
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 space-y-4">
           {filteredPhotos.map((photo, index) => (
             <button
@@ -105,7 +104,6 @@ export default function GalleryPage({
               onFocus={loadLightbox}
               onClick={() => setOpenIndex(index)}
             >
-              {/* <div className="relative aspect-[4/5]"> */}
               <div className="relative w-full aspect-[4/5] overflow-hidden">
                 <Image
                   src={photo.url}
@@ -114,7 +112,7 @@ export default function GalleryPage({
                   className=" object-cover transition-transform duration-500 group-hover:scale-105"
                   priority={index === 0}
                   loading={index === 0 ? "eager" : "lazy"}
-                  sizes="(max-width: 768px) 100vw, 33vw"
+                  sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
                 />
               </div>
 

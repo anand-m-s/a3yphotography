@@ -5,8 +5,6 @@ import { refreshSite } from "@/lib/site-data";
 import { Category } from "@/lib/models/Category";
 import { Image } from "@/lib/models/Images";
 
-type Params = { params: { id: string } };
-
 // same helper if you want slug to update when name changes
 const slugify = (value: string) =>
   value

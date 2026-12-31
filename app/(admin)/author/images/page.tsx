@@ -151,7 +151,7 @@ export default function ImagesPage() {
       } else {
         toast.error("Failed to delete image");
       }
-    } catch (e) {
+    } catch {
       toast.error("Error deleting image");
     }
   };

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
-import { Home, Images, User, Mail, Menu, X, Sun, Moon, Briefcase, Package } from "lucide-react";
+import { Home, Images, User, Mail, Menu, Sun, Moon, Package } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -73,14 +73,6 @@ export function Navigation() {
                 <div className="container mx-auto px-6  py-4 flex items-center justify-between">
 
                     <Link href="/" className="flex items-center gap-2 group hover:opacity-80 transition">
-                        {/* <Image
-                            src="/icons/icon-192.png"
-                            alt="A3Y Photography"
-                            width={40}
-                            height={40}
-                            className="object-contain rounded-3xl"
-                            priority
-                        /> */}
                         <div className="flex flex-col leading-none">
                             <span className="font-serif text-xl tracking-[0.2em]">
                                 A3Y
@@ -211,7 +203,6 @@ export function Navigation() {
                                 {/* Skeleton */}
                                 {!imgLoaded && (
                                     <div
-                                        // className="absolute inset-0 bg-neutral-300 dark:bg-neutral-700 animate-pulse" 
                                         className="absolute inset-0 skeleton-shimmer"
                                     />
                                 )}
@@ -291,15 +282,6 @@ export function Navigation() {
 
   .animate-slide-in {
     animation: slide-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  @keyframes fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-
-  .animate-fade-in {
-    animation: fade-in 0.4s ease-out;
   }
 
   @keyframes slide-out {

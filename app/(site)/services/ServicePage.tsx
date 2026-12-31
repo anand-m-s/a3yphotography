@@ -1,12 +1,14 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import Link from "next/link";
-import DomeGallery from "@/components/DomeGallery";
+import dynamic from "next/dynamic";
 import { BookingForm } from "@/components/booking-form";
 import { SplashCursorArea } from "@/components/splash-cursor-area";
 import { formatPrice, type Package } from "@/lib/packages";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+
+// only ever shown in the browser (see isMobile), so it does not hold up the page itself
+const DomeGallery = dynamic(() => import("@/components/DomeGallery"), { ssr: false });
 
 export default function ServicesPage({
     images,
@@ -19,6 +21,9 @@ export default function ServicesPage({
     // the dome depends on the screen size, so it is added once that is known
     const [isMobile, setIsMobile] = useState<boolean | null>(null);
     useEffect(() => setIsMobile(window.innerWidth < 768), []);
+
+    // the same list on every render, so choosing a package does not rebuild the dome
+    const domeImages = useMemo(() => images.slice(0, isMobile ? 8 : 12), [images, isMobile]);
 
     const [selectedPackage, setSelectedPackage] = useState("");
     const bookingRef = useRef<HTMLElement>(null);
@@ -43,7 +48,7 @@ export default function ServicesPage({
 
 
                         <DomeGallery
-                            images={images.slice(0, isMobile ? 8 : 12)}
+                            images={domeImages}
                             fit={isMobile ? 0.5 : 0.6}
                             minRadius={isMobile ? 300 : 400}
                             segments={isMobile ? 10 : 16}
@@ -87,13 +92,6 @@ export default function ServicesPage({
                     {packages.map((pkg) => (
                         <div
                             key={pkg._id}
-                            // className={cn(
-                            //     "rounded-3xl border p-6 flex flex-col justify-between transition-all duration-300",
-                            //     "bg-white/50 dark:bg-neutral-900/60 backdrop-blur-xl",
-                            //     pkg.highlight
-                            //         ? "scale-105 border-black/20 dark:border-white/20 shadow-xl"
-                            //         : "border-border hover:scale-[1.02]"
-                            // )}
                             className={cn(
                                 "rounded-3xl p-8 flex flex-col justify-between transition-all duration-500",
                                 "bg-transparent border border-black/10 dark:border-white/10",

@@ -210,9 +210,7 @@ export function TestimonialForm() {
 
         {/* small helper row */}
         <div className="flex items-center justify-between text-xs text-neutral-600 dark:text-neutral-400">
-          <div>
-            {/* <span className="underline">guidelines</span> */}
-          </div>
+          <div />
           <div>{form.quote.length}/{QUOTE_MAX}</div>
         </div>
 

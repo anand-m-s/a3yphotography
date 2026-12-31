@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { useState } from "react";
 
 /** The dashboard page that was asked for before the login; never another website. */
 function getDestination() {
@@ -18,21 +17,6 @@ export default function AuthorLoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const search = window.location.search;
-    if (!search) return;
-
-    const params = new URLSearchParams(search);
-
-    if (params.get("message") === "login-required") {
-      setTimeout(() => {
-        // toast.error("Please login");
-      }, 50);
-    }
-  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,7 +42,7 @@ export default function AuthorLoginPage() {
       }
 
       setError(json.message || "Login failed");
-    } catch (err) {
+    } catch {
       setError("Network error");
     }
     setLoading(false);

@@ -8,13 +8,11 @@ import { useEffect } from "react";
 export const TypewriterEffect = ({
   words,
   className,
-  cursorClassName,
   onComplete,
   speed,
 }: {
   words: { text: string; className?: string }[];
   className?: string;
-  cursorClassName?: string;
   onComplete?: () => void;
   speed?:number;
 }) => {
@@ -53,7 +51,6 @@ export const TypewriterEffect = ({
         className
       )}
     >
-      {/* TEXT + CURSOR MUST SHARE THE SAME INLINE FLOW */}
       <span className="inline-flex items-end">
         <motion.span
           ref={scope}
@@ -78,21 +75,6 @@ export const TypewriterEffect = ({
             </span>
           ))}
         </motion.span>
-
-        {/* CURSOR */}
-        {/* <motion.span
-          aria-hidden
-          animate={{ opacity: [0, 1] }}
-          transition={{
-            duration: 0.8,
-            repeat: Infinity,
-            repeatType: "reverse",
-          }}
-          className={cn(
-            "ml-1 inline-block w-[3px] h-[1em] rounded-sm bg-slate-700 dark:bg-slate-300",
-            cursorClassName
-          )}
-        /> */}
       </span>
     </div>
   );

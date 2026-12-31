@@ -113,13 +113,6 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-.scrollbar-hide {
-  scrollbar-width: none;
-}
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -130,6 +123,8 @@
 html {
   scroll-padding-top: 5rem;
   position: relative; /* Motion measures the scroll animations against it */
+  /* the browser default of the theme, stated so that contrast checkers do not assume white */
+  background-color: Canvas;
 }
 
 /* keyboard focus: two colours, so it shows on photos and in both themes */
@@ -161,32 +156,6 @@ html {
 
 .animate-fadeIn {
   animation: fadeIn 0.25s ease-out;
-}
-
-/* close button animation */
-@keyframes float {
-  0% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-  100% {
-    transform: translateY(0px);
-  }
-}
-
-
-@keyframes pulseGlow {
-  0% {
-    text-shadow: 0 0 6px rgba(255, 255, 255, 0.25);
-  }
-  50% {
-    text-shadow: 0 0 14px rgba(255, 255, 255, 0.45);
-  }
-  100% {
-    text-shadow: 0 0 6px rgba(255, 255, 255, 0.25);
-  }
 }
 
 /* grey shade fix in home page */

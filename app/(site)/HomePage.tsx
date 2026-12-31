@@ -30,6 +30,54 @@ type FeaturedCategory = {
 // on phones held upright the photo is drawn about 1.5 times as wide as the screen is high
 const HERO_SIZES = "(max-width: 767px) and (orientation: portrait) 150vh, 100vw";
 
+/**
+ * Photos that fade into each other behind the last section. The state lives here, so that a
+ * change of photo does not render the whole page again.
+ */
+function CtaSlideshow({ images }: { images: { src: string; alt: string }[] }) {
+  const count = images.length;
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (count <= 1) return;
+
+    // Pick a random starting image after hydration to avoid SSR mismatch
+    setIndex(Math.floor(Math.random() * count));
+
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (calm) return;
+
+    const id = window.setInterval(() => {
+      setIndex((prev) => (prev + 1) % count);
+    }, 6500);
+
+    return () => window.clearInterval(id);
+  }, [count]);
+
+  // only the photo on screen, the one fading out and the next one, so the rest is not loaded yet
+  const needed = [index, (index + 1) % count, (index - 1 + count) % count];
+
+  return images.map(
+    (img, i) =>
+      needed.includes(i) && (
+        <Image
+          key={`${img.src}-${i}`}
+          src={img.src}
+          alt={i === index ? img.alt : ""}
+          fill
+          sizes="100vw"
+          aria-hidden={i !== index}
+          className={cn(
+            "object-cover object-[50%_35%] transition-all duration-[1800ms] ease-in-out",
+            i === index
+              ? "opacity-100 scale-105"
+              : "opacity-0 scale-100 pointer-events-none"
+          )}
+        />
+      )
+  );
+}
+
 export default function HomePage({
   featured,
   testimonials,
@@ -112,27 +160,6 @@ export default function HomePage({
         },
       ];
 
-  const [ctaIndex, setCtaIndex] = useState(0);
-
-  useEffect(() => {
-    const count = ctaImages.length;
-    if (count <= 1) return;
-
-    // Pick a random starting image after hydration to avoid SSR mismatch
-    setCtaIndex(Math.floor(Math.random() * count));
-
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (calm) return;
-
-    const id = window.setInterval(() => {
-      setCtaIndex((prev) => (prev + 1) % count);
-    }, 6500);
-
-    return () => window.clearInterval(id);
-  }, [ctaImages.length]);
-
-
-
   return (
     <div className="min-h-dvh ">
       {/* Hero Section */}
@@ -148,7 +175,6 @@ export default function HomePage({
             priority
             loading="eager"
             sizes={HERO_SIZES}
-            // className="object-cover absolute inset-0 bg-center bg-cover bg-black animate-heroImage"
             className="absolute inset-0 bg-center bg-cover bg-black animate-heroImage object-cover"
           />
           {/* phones only: the same file upside down, so the water goes on above the photo */}
@@ -166,8 +192,6 @@ export default function HomePage({
 
 
         {/* GRADIENT OVERLAY */}
-        {/* <div
-          className="absolute inset-0 bg-gradient-to-b from-black/20 to-black/60 pointer-events-none" /> */}
         <div
           className="
                     absolute inset-0
@@ -183,7 +207,6 @@ export default function HomePage({
 
         <div className="relative z-10 container mx-auto px-6 text-center animate-fadeIn">
 
-          {/* <h1 className="font-serif text-5xl md:text-6xl mb-6 text-balance"> */}
           <h1 className="sr-only">
             A3Y Photography | Professional Photographer in Paris
           </h1>
@@ -201,28 +224,11 @@ export default function HomePage({
 
 
 
-          {/* <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8 text-balance"> */}
           <p
-            // className="
-            //           text-lg max-w-2xl mx-auto mb-8 text-balance
-            //           text-white/80
-            //         "
             className="sr-only"
           >
             Paris based photographer specializing in authentic storytelling through the lens
           </p>
-
-          {/* <Button asChild size="lg">
-            <Link href="/gallery"
-              className="tracking-widest uppercase text-sm font-light"
-            >Explore Gallery</Link>
-          </Button>
-          <br />
-          <Button asChild size="lg">
-            <Link href="/services#booking"
-              className="tracking-widest uppercase text-sm font-light mt-5"
-            >Book a Session</Link>
-          </Button> */}
 
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
             <Button
@@ -298,10 +304,6 @@ export default function HomePage({
           <div className="relative z-10 container mx-auto px-6">
             <div className="max-w-4xl mx-auto">
 
-              {/* <h2
-                className="font-serif text-3xl md:text-5xl mb-8 text-balance">
-                Hello, I&apos;m Abhishek Das
-              </h2> */}
               <div
                 className="mb-8"
               >
@@ -377,7 +379,6 @@ export default function HomePage({
                 </div>
 
                 <div
-                  // className="absolute bottom-0 left-0 right-0 p-6"
                   className="p-2 tracking-widest flex justify-center"
                 >
                   <h3 className="font-serif text-2xl text-foreground">
@@ -395,17 +396,6 @@ export default function HomePage({
               <Link href="/gallery">View Full Gallery</Link>
             </Button>
           </div>
-          {/* <div className="text-center mt-3.5">
-            <p className="text-sm mb-4 tracking-widest">
-              Explore all photography packages and services
-            </p>
-            <Link
-              href="/services"
-              className="tracking-widest uppercase inline-block px-5 py-2.5 rounded-sm border border-black dark:border-white text-sm hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition"
-            >
-              Explore Packages
-            </Link>
-          </div> */}
         </div>
       </section>
 
@@ -456,22 +446,7 @@ export default function HomePage({
 
 
       <section className="relative isolate overflow-clip py-28 md:py-40 bg-neutral-950 text-white">
-        {ctaImages.map((img, i) => (
-          <Image
-            key={`${img.src}-${i}`}
-            src={img.src}
-            alt={i === ctaIndex ? img.alt : ""}
-            fill
-            sizes="100vw"
-            aria-hidden={i !== ctaIndex}
-            className={cn(
-              "object-cover object-[50%_35%] transition-all duration-[1800ms] ease-in-out",
-              i === ctaIndex
-                ? "opacity-100 scale-105"
-                : "opacity-0 scale-100 pointer-events-none"
-            )}
-          />
-        ))}
+        <CtaSlideshow images={ctaImages} />
 
         {/* Contrast scrim + subtle vignette */}
         <div

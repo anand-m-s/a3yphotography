@@ -4,12 +4,6 @@ import { requireAdmin } from "@/lib/auth";
 import { refreshSite } from "@/lib/site-data";
 import { Image } from "@/lib/models/Images";
 
-type Params = {
-  params: {
-    id: string;
-  };
-};
-
 export async function DELETE(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
