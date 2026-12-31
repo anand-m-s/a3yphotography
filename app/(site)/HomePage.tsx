@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { AnimatedTestimonials } from "@/components/ui/animated-testimonials"
 import { TypewriterEffect } from "@/components/ui/typewriter-effect";
 import { TestimonialForm } from "@/components/testimonial-form"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils";
 import { GOOGLE_PROFILE_URL } from "@/lib/links";
 
@@ -95,18 +95,46 @@ export default function HomePage({
 
 
 
+  const ctaImages =
+    featured.length > 0
+      ? featured.map((cat) => ({
+        src: cat.imageUrl,
+        alt: `${cat.name} photography by Abhishek Das`,
+      }))
+      : [
+        {
+          src: "/gallery/Aby/_MG_8432.webp",
+          alt: "White swan on dark blue water, photographed by Abhishek Das",
+        },
+      ];
+
+  const [ctaIndex, setCtaIndex] = useState(0);
+
+  useEffect(() => {
+    const count = ctaImages.length;
+    if (count <= 1) return;
+
+    // Pick a random starting image after hydration to avoid SSR mismatch
+    setCtaIndex(Math.floor(Math.random() * count));
+
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (calm) return;
+
+    const id = window.setInterval(() => {
+      setCtaIndex((prev) => (prev + 1) % count);
+    }, 6500);
+
+    return () => window.clearInterval(id);
+  }, [ctaImages.length]);
+
+
+
   return (
     <div className="min-h-dvh ">
       {/* Hero Section */}
       <section className="relative min-h-dvh overflow-hidden flex items-center justify-center">
 
-        {/* BACKGROUND IMAGE */}
-        {/* <div
-          className="absolute inset-0 bg-center bg-cover bg-black animate-heroImage"
-          style={{
-            backgroundImage: `url('/gallery/Aby/_MG_8432.webp')`,
-          }}
-        /> */}
+   
 
 
         <Image
@@ -174,7 +202,7 @@ export default function HomePage({
           <Button asChild size="lg">
             <Link href="/services#booking"
               className="tracking-widest uppercase text-sm font-light mt-5"
-            >Book now</Link>
+            >Book a Session</Link>
           </Button>
         </div>
         <button
@@ -307,12 +335,12 @@ export default function HomePage({
 
 
 
-          {/* <div className="text-center mt-3.5">
+          <div className="text-center tracking-widest mt-3.5">
             <Button asChild size="lg">
               <Link href="/gallery">View Full Gallery</Link>
             </Button>
-          </div> */}
-          <div className="text-center mt-3.5">
+          </div>
+          {/* <div className="text-center mt-3.5">
             <p className="text-sm mb-4 tracking-widest">
               Explore all photography packages and services
             </p>
@@ -320,9 +348,9 @@ export default function HomePage({
               href="/services"
               className="tracking-widest uppercase inline-block px-5 py-2.5 rounded-sm border border-black dark:border-white text-sm hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition"
             >
-              View All Services
+              Explore Packages
             </Link>
-          </div>
+          </div> */}
         </div>
       </section>
 
@@ -353,6 +381,7 @@ export default function HomePage({
               Read more reviews on Google
             </a>
           </div>
+
         </div>
       </section>
 
@@ -367,23 +396,69 @@ export default function HomePage({
         </div>
       </section>
 
-      {/* Call to Action */}
-      <section className="py-24 md:py-32">
-        <div className="container mx-auto px-6">
+
+
+      <section className="relative overflow-hidden py-28 md:py-40 bg-neutral-950 text-white">
+        {ctaImages.map((img, i) => (
+          <Image
+            key={`${img.src}-${i}`}
+            src={img.src}
+            alt={i === ctaIndex ? img.alt : ""}
+            fill
+            sizes="100vw"
+            aria-hidden={i !== ctaIndex}
+            className={cn(
+              "object-cover object-[50%_35%] transition-all duration-[1800ms] ease-in-out",
+              i === ctaIndex
+                ? "opacity-100 scale-105"
+                : "opacity-0 scale-100 pointer-events-none"
+            )}
+          />
+        ))}
+
+        {/* Contrast scrim + subtle vignette */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/55 to-black/80 pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_25%,rgba(0,0,0,0.55)_100%)] pointer-events-none"
+        />
+
+        <div className="relative z-10 container mx-auto px-6">
           <div className="max-w-3xl mx-auto text-center">
-            <h2 className="font-serif text-3xl md:text-5xl mb-6 text-balance">
+            <p className="text-[11px] uppercase tracking-[0.32em] text-white/75 mb-6 font-light">
+              Inquiries &amp; Bookings
+            </p>
+            <h2 className="font-serif font-light text-4xl sm:text-5xl md:text-6xl leading-[1.1] tracking-tight mb-6 text-balance drop-shadow-[0_2px_18px_rgba(0,0,0,0.45)]">
               Let&apos;s Create Something Beautiful Together
             </h2>
-            <p className="text-lg text-muted-foreground mb-8">
-              Whether you&apos;re looking for portrait sessions, event coverage, or
-              custom photography projects, I&apos;d love to hear from you.
+            <div className="mx-auto w-14 h-px bg-white/40 mb-7" />
+            <p className="text-base md:text-lg text-white/80 font-light max-w-xl mx-auto mb-10 leading-relaxed">
+              Whether you&apos;re looking for portrait sessions, event coverage,
+              or custom photography projects, I&apos;d love to hear from you.
             </p>
-            <Button asChild size="lg">
-              <Link href="/contact">Get in Touch</Link>
-            </Button>
+
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-5">
+              <Button
+                asChild
+                size="lg"
+                className="w-full sm:w-auto min-w-[200px] h-12 rounded-sm bg-white text-neutral-950 hover:bg-white/90 tracking-[0.2em] uppercase text-xs font-medium shadow-lg transition-all duration-300"
+              >
+                <Link href="/contact">Get in Touch</Link>
+              </Button>
+              <Link
+                href="/services"
+                className="text-xs uppercase tracking-[0.2em] text-white/80 hover:text-white underline underline-offset-8 decoration-white/40 hover:decoration-white transition-colors"
+              >
+                Explore Packages
+              </Link>
+            </div>
           </div>
         </div>
       </section>
     </div>
   )
 }
+
