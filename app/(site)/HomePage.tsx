@@ -387,7 +387,7 @@ export default function HomePage({
           <h2 className="text-center uppercase tracking-widest text-muted-foreground md:mt-0 mt-20">
             Testimonials
           </h2>
-          <div className="relative min-h-[896px] md:min-h-[550px] overflow-hidden">
+          <div className="relative overflow-hidden">
             {testimonials.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 No testimonials yet. Add the first one on the right.
